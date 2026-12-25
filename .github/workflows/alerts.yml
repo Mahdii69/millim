@@ -1,0 +1,22 @@
+name: Alerts
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency: alerts
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund web-push@3.6.7
+      - run: node send-alerts.mjs
+        env:
+          ALERTS: ${{ secrets.ALERTS }}
+          TEST: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}

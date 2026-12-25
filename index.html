@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-look="metro" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Millim</title>
+<meta name="description" content="What you can spend, any day of the year">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Millim">
+<meta property="og:description" content="Know what you can spend, any day of the year. Free, on your phone.">
+<meta property="og:type" content="website">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no,date=no,address=no">
+<meta name="theme-color" content="#0b3d91">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Millim">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-metro-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="vs" aria-hidden="true" hidden></div>
+<main id="view" tabindex="-1"></main>
+<nav id="nav" aria-label="Sections" hidden></nav>
+<dialog id="sheet" aria-labelledby="sheet-t"></dialog>
+<dialog id="gate" aria-label="PIN lock"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Turn on JavaScript in Safari’s settings to open the app.</noscript>
+<script src="engine.js"></script>
+<script src="export.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
