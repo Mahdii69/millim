@@ -757,13 +757,13 @@ addEventListener('appinstalled', () => { got = true; ask = null; if (sheet.open)
 const shareI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5L12 2.8L16 6.5M7 10H5V21H19V10H17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>', plusI = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8V16M8 12H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>', dotI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
 function howTo() {
   const li = a => `<ol class="how">${a.map(([i, t, u]) => `<li><i>${i}</i><span><b>${t}</b>${u ? `<small>${u}</small>` : ''}</span></li>`).join('')}</ol>`, me = `<img src="icon-${S.set.look}-180.png" alt="" width="40" height="40">`;
-  if (inApp) return `<p>You opened this inside another app, and installing doesn’t work from there. Copy the link and open it in ${droid ? 'Chrome' : 'Safari'}.</p><p class="url">${h(here.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</p>${li([['1', 'Copy the link'], ['2', `Open ${droid ? 'Chrome' : 'Safari'} and paste it`], ['3', 'Tap Get the app again']])}<div class="btns">${btn('Copy the link', 'copy-link')}</div>`;
+  if (inApp) return `<p>You opened this inside another app, and installing doesn’t work from there. Copy the link and open it in ${droid ? 'Chrome' : 'Safari'}.</p><p class="url">${h(here.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</p>${li([['1', 'Copy the link'], ['2', `Open ${droid ? 'Chrome' : 'Safari'} and paste it`], ['3', 'Tap Install app again']])}<div class="btns">${btn('Copy the link', 'copy-link')}</div>`;
   if (isIOS) return li([[shareI, 'Tap Share', /CriOS/.test(UA) ? 'In the address bar, at the top.' : 'In Safari’s bar. If you don’t see it, tap the three dots first.'], [plusI, 'Choose Add to Home Screen', 'Scroll down the list to find it, then tap Add.'], [me, `Open ${nb(S.set.nm)} from your Home Screen`, 'Type your numbers there, not in the browser.']]);
   if (droid) return li([[dotI, 'Open Chrome’s menu', 'The three dots at the top.'], [plusI, 'Choose Install app or Add to Home screen'], [me, `Open ${nb(S.set.nm)} from your Home Screen`]]);
   return `<p>Open this link on your phone, and get the app from there.</p><p class="url">${h(here.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</p><div class="btns">${btn('Copy the link', 'copy-link')}${btn('Use it in this browser', 'use-here', 0, 'alt')}</div>`;
 }
 function landing() {
-  const L = S.set.look, get = c => `<button class="btn get ${c || ''}" data-a="get">${got ? 'Installed' : 'Get the app'}</button>`, pic = (n, a) => `<div class="phone"><img src="pics/${n}.webp" alt="${a}" width="585" height="1200"></div>`;
+  const L = S.set.look, get = c => `<button class="btn get ${c || ''}" data-a="get">${got ? 'Installed' : 'Install app'}</button>`, pic = (n, a) => `<div class="phone"><img src="pics/${n}.webp" alt="${a}" width="585" height="1200"></div>`;
   return `<div class="site"><div class="hero"><div class="in"><div class="say"><p class="brand"><img src="icon-${L}-180.png" alt="" width="44" height="44">${nb(S.set.nm)}</p><h1>Know what you can spend, any day of the year.</h1><p class="lead">Your salary, bills, cards and instalments in one place, worked out 12 months ahead.</p>${get()}<p class="fine">Free, for iPhone and Android. No account needed.</p></div>${pic('today-' + L, 'The Today screen with the amount that is safe to spend until payday')}</div></div>
   <div class="in band"><h2>Pick the look you like</h2><p>Five looks, five fonts, light and dark. Tap one and see it above.</p><div class="pills">${Object.entries(LK).map(([k, t]) => `<button data-look="${k}" data-mode="light" data-a="set-look" data-id="${k}" aria-pressed="${L === k}">${t}</button>`).join('')}</div></div>
   <div class="in band duo">${pic('say', 'The Add screen listing three entries from one Arabic sentence')}<div><h2>Say it once, in Arabic or English</h2><p>“Paid 120 for lunch by card, 50 coffee cash, and yesterday 85 for an Uber.” You get three entries to check, change if needed, and save together. A photo of a receipt or a bank message works too.</p></div></div>
@@ -776,8 +776,8 @@ function landing() {
 matchMedia('(display-mode: standalone)').addEventListener('change', e => { if (e.matches && !installed) { installed = true; if (!sheet.open) render(); } });
 Object.assign(A, {
   install: async () => { if (ask) { const p = ask; ask = null; p.prompt(); await p.userChoice.catch(() => null); return; } open('Put it on your Home Screen', howTo() + (S.acc.length ? '<p style="margin-top:16px">If you already typed numbers here, back up from Settings and restore the backup inside the icon.</p>' : '')); },
-  'use-here': () => { stay = true; if (location.hash !== '#app') history.replaceState(null, '', '#app'); render(); top0(); },
-  get: async () => { if (ask) { const p = ask; ask = null; p.prompt(); const r = await p.userChoice.catch(() => null); if (r && r.outcome === 'accepted') return; } const e = $('#how'); e.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' }); },
+  'use-here': () => { if (sheet.open) close(); stay = true; if (location.hash !== '#app') history.replaceState(null, '', '#app'); render(); top0(); },
+  get: async () => { if (ask) { const p = ask; ask = null; p.prompt(); const r = await p.userChoice.catch(() => null); if (r && r.outcome === 'accepted') return; } if (got) return; open('Install ' + S.set.nm, howTo()); },
   'copy-link': () => navigator.clipboard.writeText(here).then(() => toast('Link copied'), () => toast('Copy the address from the bar at the top')),
   'share-app': () => navigator.share ? navigator.share({ title: S.set.nm, url: here }).catch(() => { }) : A['copy-link']()
 });
@@ -1021,4 +1021,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => { }); });
   }).catch(() => { });
 }
+/* the link ending in #install opens the website with the install steps already showing */
+const toInstall = () => { if (location.hash !== '#install') return; history.replaceState(null, '', location.pathname); if (!installed) onSite() ? A.get() : A.install(); };
+toInstall(); addEventListener('hashchange', toInstall);
 })();
