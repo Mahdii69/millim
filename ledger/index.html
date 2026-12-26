@@ -5213,6 +5213,9 @@ textarea.input { min-height: 90px; resize: vertical; }
     --color-neutral-700: #3f4c62;
     --color-neutral-800: #2a3446;
     --color-neutral-900: #1b2230;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --eo: cubic-bezier(.22, 1, .36, 1);
     --shadow-sm: 0 0 0 1px #253040;
     --shadow-md: 0 0 0 1px #3f4c62, 0 6px 18px rgba(0,0,0,0.6);
     --shadow-lg: 0 0 0 1px #5c6b83, 0 16px 40px rgba(0,0,0,0.7);
@@ -5236,6 +5239,51 @@ textarea.input { min-height: 90px; resize: vertical; }
   @keyframes riseIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @keyframes toastIn { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
   @keyframes sheetIn { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+  @keyframes growX { from { transform: scaleX(0); } }
+  @keyframes growY { from { transform: scaleY(0); } }
+  @keyframes shade { from { opacity: 0; } }
+  @keyframes tabPop { 0% { transform: scale(.82); } 60% { transform: scale(1.08); } 100% { transform: none; } }
+  html { -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
+  button, .btn { touch-action: manipulation; }
+  #app-root button { transition: transform .16s var(--eo), background-color .15s ease, border-color .15s ease, color .15s ease; }
+  #app-root button:active { transform: scale(.975); }
+  /* a screen arrives in parts, top first */
+  .scr > * { animation: riseIn .32s var(--eo) backwards; }
+  .scr > :nth-child(2) { animation-delay: .03s; } .scr > :nth-child(3) { animation-delay: .06s; }
+  .scr > :nth-child(4) { animation-delay: .09s; } .scr > :nth-child(5) { animation-delay: .12s; }
+  .scr > :nth-child(n+6) { animation-delay: .15s; }
+  .gx { transform-origin: left; animation: growX .6s var(--eo) .12s backwards; transition: width .4s var(--eo); }
+  .gy { transform-origin: bottom; animation: growY .5s var(--eo) .12s backwards; transition: height .4s var(--eo); }
+  .cta { background: var(--color-accent); border-color: var(--color-accent); color: #05100e; font-weight: 600; }
+  .cta:hover { background: var(--color-accent-400); } .cta:active { background: var(--color-accent-500); }
+  /* add: the form scrolls, the amount pad and Save stay under the thumb */
+  .add1 { display: flex; flex-direction: column; min-height: calc(100dvh - 58px - env(safe-area-inset-top)); }
+  .dock { position: sticky; bottom: 0; z-index: 5; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--color-bg) 94%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid color-mix(in srgb, var(--color-text) 9%, transparent); }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .key { height: 46px; display: grid; place-items: center; background: var(--color-surface); border: 0; border-radius: var(--radius-md); color: var(--color-text); font: 500 21px var(--font-heading); cursor: pointer; user-select: none; -webkit-user-select: none; }
+  #app-root .key:active { transform: scale(.94); background: color-mix(in srgb, var(--color-accent) 26%, var(--color-surface)); transition-duration: .04s; }
+  @media (max-height: 720px) { .key { height: 40px; } }
+  main:has(.add1) { padding-bottom: 0 !important; } .add1 + div { display: none; }
+  /* with a text field open the phone's keyboard needs the room */
+  .add1:has(input.fld:not([type="date"]):focus) .pad { display: none; }
+  .away { transform: translateY(100%); visibility: hidden; }
+  nav.narrow-only { transition: transform .28s var(--eo), visibility .28s; }
+  .ink { position: absolute; top: -1px; left: 0; width: 20%; height: 2px; pointer-events: none; transition: transform .34s var(--eo); }
+  .ink::after { content: ""; position: absolute; inset: 0 26%; border-radius: 0 0 3px 3px; background: var(--color-accent); box-shadow: 0 2px 12px color-mix(in srgb, var(--color-accent) 60%, transparent); }
+  .tb.on { animation: tabPop .32s var(--eo); }
+  .shade { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 16.8px; background: rgba(5,7,11,.72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: shade .2s ease both; }
+  .panel { position: relative; width: 100%; max-width: 452px; max-height: 86vh; overflow-y: auto; overscroll-behavior: contain; background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); padding: 16.8px; animation: popIn .24s var(--eo) both; }
+  @media (max-width: 700px) {
+    .shade { align-items: flex-end; padding: 0; }
+    .panel { max-width: none; border-radius: 20px 20px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); animation-name: sheetIn; animation-duration: .3s; }
+    /* iPhones zoom the page in when a field's text is under 16px */
+    select.pick, input.fld, textarea.fld { font-size: 16px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scr > *, .gx, .gy, .tb.on, .shade, .panel { animation: none; }
+    .gx, .gy, .ink, nav.narrow-only, #app-root button { transition: none; }
+    #app-root button:active { transform: none; }
+  }
   .wide-only { display: flex; }
   .narrow-only { display: none; }
   @media (max-width: 900px) {
@@ -5302,7 +5350,7 @@ textarea.input { min-height: 90px; resize: vertical; }
       <button sc-camel-on-click="{{ nextMonth }}" aria-label="Next month" style="width:32px; height:32px; display:grid; place-items:center; background:transparent; border:0; border-radius:7px; color:var(--color-text); cursor:pointer" style-hover="background:#1e2634"><i class="ph ph-caret-right" style="font-size:15px"></i></button>
     </div>
     <button sc-camel-on-click="{{ openSay }}" aria-label="Say it, type it or add a photo" style="width:36px; height:36px; flex:none; display:grid; place-items:center; background:transparent; border:1px solid var(--color-accent-700); border-radius:var(--radius-md); color:var(--color-accent); cursor:pointer"><i class="ph ph-microphone" style="font-size:17px"></i></button>
-    <button sc-camel-on-click="{{ toggleHide }}" title="Hide amounts" style="width:36px; height:36px; flex:none; display:grid; place-items:center; background:transparent; border:1px solid var(--color-divider); border-radius:var(--radius-md); color:var(--color-text); cursor:pointer" style-hover="background:#1e2634"><i class="{{ eyeIcon }}" style="font-size:16px"></i></button>
+    <button sc-camel-on-click="{{ toggleHide }}" title="Hide amounts" aria-label="Hide or show amounts" aria-pressed="{{ hideOn }}" style="width:36px; height:36px; flex:none; display:grid; place-items:center; background:transparent; border:1px solid var(--color-divider); border-radius:var(--radius-md); color:var(--color-text); cursor:pointer" style-hover="background:#1e2634"><i class="{{ eyeIcon }}" style="font-size:16px"></i></button>
     <button sc-camel-on-click="{{ go.add }}" class="btn btn-primary wide-only" style="height:36px; padding:0 14px; font-size:13px; flex:none"><i class="ph ph-plus" style="font-size:15px"></i>Add entry</button>
   </div>
   <div class="wide-only" style="max-width:1180px; margin:0 auto; padding:0 16px 9px">
@@ -5317,19 +5365,19 @@ textarea.input { min-height: 90px; resize: vertical; }
 <main style="max-width:1180px; margin:0 auto; padding:0 0 calc(96px + env(safe-area-inset-bottom))">
 
 <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
-<div style="animation:riseIn .3s ease both">
+<div class="scr">
   <div style="padding:22.4px 16.8px 0">
-    <div style="font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--color-accent)">Net this month</div>
-    <div class="num" style="font:500 40px/1 var(--font-heading); letter-spacing:-.03em; margin-top:5.6px; text-shadow:{{ glowShadow }}; color:{{ netColor }}">{{ netStr }}</div>
-    <div style="font-size:12px; margin-top:8.4px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ txCountLabel }}</div>
+    <div style="font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--color-accent)">Net this month</div>
+    <div class="num" data-roll="net" style="font:500 42px/1 var(--font-heading); letter-spacing:-.03em; margin-top:5.6px; text-shadow:{{ glowShadow }}; color:{{ netColor }}">{{ netStr }}</div>
+    <div style="font-size:12.5px; margin-top:8.4px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ txCountLabel }}</div>
   </div>
 
   <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(148px,1fr)); gap:8px; padding:18px 16px 0">
     <sc-for list="{{ homeTiles }}" as="k" hint-placeholder-count="4">
       <div style="background:var(--color-surface); border-radius:var(--radius-md); padding:12px 13px; box-shadow:var(--shadow-sm)">
-        <div style="display:flex; align-items:center; gap:6px; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 58%, transparent)"><i class="{{ k.icon }}" style="font-size:13px; color:{{ k.color }}"></i>{{ k.label }}</div>
-        <div class="num" style="font:500 21px/1.2 var(--font-heading); margin-top:8px">{{ k.value }}</div>
-        <div class="num" style="font-size:10.5px; margin-top:4px; color:color-mix(in srgb, var(--color-text) 48%, transparent)">{{ k.sub }}</div>
+        <div style="display:flex; align-items:center; gap:6px; font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent)"><i class="{{ k.icon }}" style="font-size:13px; color:{{ k.color }}"></i>{{ k.label }}</div>
+        <div class="num" data-roll="{{ k.label }}" style="font:500 21px/1.2 var(--font-heading); margin-top:8px">{{ k.value }}</div>
+        <div class="num" style="font-size:11.5px; margin-top:4px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ k.sub }}</div>
       </div>
     </sc-for>
   </div>
@@ -5340,7 +5388,7 @@ textarea.input { min-height: 90px; resize: vertical; }
     <div style="display:flex; align-items:baseline; gap:8px">
       <h6 style="margin:0; color:color-mix(in srgb, var(--color-text) 60%, transparent)">In and out, six months</h6>
       <div style="flex:1"></div>
-      <span style="display:flex; align-items:center; gap:10px; font-size:10.5px; color:color-mix(in srgb, var(--color-text) 50%, transparent)">
+      <span style="display:flex; align-items:center; gap:10px; font-size:11.5px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">
         <span style="display:flex; align-items:center; gap:4px"><span style="width:8px; height:8px; border-radius:2px; background:var(--color-accent-500)"></span>in</span>
         <span style="display:flex; align-items:center; gap:4px"><span style="width:8px; height:8px; border-radius:2px; background:var(--color-neutral-700)"></span>out</span>
       </span>
@@ -5349,14 +5397,14 @@ textarea.input { min-height: 90px; resize: vertical; }
       <sc-for list="{{ trendBars }}" as="b" hint-placeholder-count="6">
         <button sc-camel-on-click="{{ b.on }}" style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding:5px 3px; background:transparent; border:0; border-radius:8px; cursor:pointer; box-shadow:{{ b.ring }}; font-family:var(--font-body)" style-hover="background:rgba(233,233,237,.05)">
           <span style="display:flex; align-items:flex-end; justify-content:center; gap:4px; width:100%; height:70px; border-bottom:1px solid color-mix(in srgb, var(--color-text) 12%, transparent)">
-            <span style="flex:1; max-width:16px; height:{{ b.hIn }}; background:var(--color-accent-500); border-radius:3px 3px 0 0"></span>
-            <span style="flex:1; max-width:16px; height:{{ b.hOut }}; background:var(--color-neutral-700); border-radius:3px 3px 0 0"></span>
+            <span class="gy" style="flex:1; max-width:16px; height:{{ b.hIn }}; background:var(--color-accent-500); border-radius:3px 3px 0 0"></span>
+            <span class="gy" style="flex:1; max-width:16px; height:{{ b.hOut }}; background:var(--color-neutral-700); border-radius:3px 3px 0 0"></span>
           </span>
-          <span style="font-size:10.5px; font-weight:500; color:{{ b.fg }}">{{ b.label }}</span>
+          <span style="font-size:11.5px; font-weight:500; color:{{ b.fg }}">{{ b.label }}</span>
         </button>
       </sc-for>
     </div>
-    <p style="font-size:11px; margin:8px 0 0; color:color-mix(in srgb, var(--color-text) 45%, transparent)">{{ trendNote }}</p>
+    <p style="font-size:12px; margin:8px 0 0; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ trendNote }}</p>
   </div>
 
   <sc-if value="{{ showCreditCard }}">
@@ -5365,7 +5413,7 @@ textarea.input { min-height: 90px; resize: vertical; }
       <span style="width:38px; height:38px; flex:none; border-radius:var(--radius-md); background:var(--color-neutral-900); display:grid; place-items:center; color:var(--color-accent-300)"><i class="ph ph-cardholder" style="font-size:19px"></i></span>
       <span style="flex:1; min-width:0">
         <span style="display:block; font-size:14px; font-weight:500">Credit &amp; instalments</span>
-        <span class="num" style="display:block; font-size:11.5px; margin-top:3px; color:color-mix(in srgb, var(--color-text) 55%, transparent); text-wrap:pretty">{{ commitSub }}</span>
+        <span class="num" style="display:block; font-size:12px; margin-top:3px; color:color-mix(in srgb, var(--color-text) 62%, transparent); text-wrap:pretty">{{ commitSub }}</span>
       </span>
       <span class="num" style="font:500 15px var(--font-heading); flex:none">{{ commitStr }}</span>
       <i class="ph ph-caret-right" style="font-size:14px; opacity:.4; flex:none"></i>
@@ -5378,10 +5426,10 @@ textarea.input { min-height: 90px; resize: vertical; }
     <div style="background:var(--color-surface); border-radius:var(--radius-md); padding:19.6px 16.8px; text-align:center; box-shadow:var(--shadow-sm)">
       <i class="ph ph-notebook" style="font-size:30px; color:var(--color-accent-400)"></i>
       <div style="font:500 16px var(--font-heading); margin-top:11.2px">Nothing logged this month</div>
-      <p style="font-size:12.5px; margin:5.6px 0 0; color:color-mix(in srgb, var(--color-text) 55%, transparent); text-wrap:pretty">Every number on this screen is calculated from what you enter. Add your first entry, or load a sample month to look around.</p>
+      <p style="font-size:12.5px; margin:5.6px 0 0; color:color-mix(in srgb, var(--color-text) 62%, transparent); text-wrap:pretty">Every number on this screen is calculated from what you enter. Add your first entry, or load a sample month to look around.</p>
       <div style="display:flex; gap:5.6px; margin-top:14px">
-        <button sc-camel-on-click="{{ go.add }}" class="btn btn-primary" style="flex:1; height:40px"><i class="ph ph-plus" style="font-size:15px"></i>Add entry</button>
-        <button sc-camel-on-click="{{ loadSample }}" class="btn btn-secondary" style="flex:1; height:40px">Sample month</button>
+        <button sc-camel-on-click="{{ go.add }}" class="btn btn-primary cta" style="flex:1; height:44px"><i class="ph ph-plus" style="font-size:15px"></i>Add entry</button>
+        <button sc-camel-on-click="{{ loadSample }}" class="btn btn-secondary" style="flex:1; height:44px">Sample month</button>
       </div>
     </div>
   </div>
@@ -5392,7 +5440,7 @@ textarea.input { min-height: 90px; resize: vertical; }
     <div style="display:flex; align-items:baseline; gap:8.4px">
       <h6 style="margin:0; color:color-mix(in srgb, var(--color-text) 60%, transparent)">What your numbers say</h6>
       <div style="flex:1"></div>
-      <span style="font-size:11px; color:color-mix(in srgb, var(--color-text) 45%, transparent)">{{ insightMeta }}</span>
+      <span style="font-size:12px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ insightMeta }}</span>
     </div>
     <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(262px,1fr)); gap:5.6px; margin-top:11.2px">
       <sc-for list="{{ insights }}" as="n" hint-placeholder-count="4">
@@ -5400,7 +5448,7 @@ textarea.input { min-height: 90px; resize: vertical; }
           <i class="{{ n.icon }}" style="font-size:17px; color:{{ n.color }}; flex:none; margin-top:1px"></i>
           <div style="min-width:0">
             <div style="font-size:12.5px; font-weight:500">{{ n.title }}</div>
-            <div class="num" style="font-size:11.5px; margin-top:3px; line-height:1.5; color:color-mix(in srgb, var(--color-text) 62%, transparent); text-wrap:pretty">{{ n.body }}</div>
+            <div class="num" style="font-size:12px; margin-top:3px; line-height:1.5; color:color-mix(in srgb, var(--color-text) 62%, transparent); text-wrap:pretty">{{ n.body }}</div>
           </div>
         </div>
       </sc-for>
@@ -5413,7 +5461,7 @@ textarea.input { min-height: 90px; resize: vertical; }
     <div style="display:flex; align-items:baseline; gap:8.4px">
       <h6 style="margin:0; color:color-mix(in srgb, var(--color-text) 60%, transparent)">Accounts</h6>
       <div style="flex:1"></div>
-      <button sc-camel-on-click="{{ go.accounts }}" style="background:transparent; border:0; font:500 11.5px var(--font-heading); color:var(--color-accent-300); cursor:pointer">Manage</button>
+      <button sc-camel-on-click="{{ go.accounts }}" style="background:transparent; border:0; font:500 12px var(--font-heading); color:var(--color-accent-300); cursor:pointer">Manage</button>
     </div>
     <div style="height:1px; margin-top:8.4px; background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent)"></div>
     <sc-for list="{{ acctRows }}" as="a" hint-placeholder-count="3">
@@ -5421,13 +5469,13 @@ textarea.input { min-height: 90px; resize: vertical; }
         <span style="width:34px; height:34px; flex:none; border-radius:var(--radius-md); background:var(--color-neutral-900); display:grid; place-items:center; color:var(--color-accent-300)"><i class="{{ a.icon }}" style="font-size:17px"></i></span>
         <span style="flex:1; min-width:0">
           <span style="display:block; font-size:14px; font-weight:500">{{ a.name }}</span>
-          <span style="display:block; font-size:11px; margin-top:1px; color:color-mix(in srgb, var(--color-text) 50%, transparent)">{{ a.sub }}</span>
+          <span style="display:block; font-size:12px; margin-top:1px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ a.sub }}</span>
         </span>
         <span class="num" style="font-size:14px; font-weight:500; color:{{ a.color }}">{{ a.bal }}</span>
       </button>
     </sc-for>
     <div style="display:flex; align-items:baseline; padding:11.2px 0 0">
-      <span style="flex:1; font-size:12px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Net worth · assets minus debts</span>
+      <span style="flex:1; font-size:12.5px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">Net worth · assets minus debts</span>
       <span class="num" style="font:500 15px var(--font-heading)">{{ netWorthStr }}</span>
     </div>
   </div>
@@ -5437,7 +5485,7 @@ textarea.input { min-height: 90px; resize: vertical; }
     <div style="display:flex; align-items:baseline; gap:8.4px">
       <h6 style="margin:0; color:color-mix(in srgb, var(--color-text) 60%, transparent)">Due this month</h6>
       <div style="flex:1"></div>
-      <button sc-camel-on-click="{{ go.bills }}" style="background:transparent; border:0; font:500 11.5px var(--font-heading); color:var(--color-accent-300); cursor:pointer">All schedules</button>
+      <button sc-camel-on-click="{{ go.bills }}" style="background:transparent; border:0; font:500 12px var(--font-heading); color:var(--color-accent-300); cursor:pointer">All schedules</button>
     </div>
     <div style="display:flex; flex-direction:column; gap:5.6px; margin-top:11.2px">
       <sc-for list="{{ dueRows }}" as="d" hint-placeholder-count="2">
@@ -5445,9 +5493,9 @@ textarea.input { min-height: 90px; resize: vertical; }
           <i class="{{ d.icon }}" style="font-size:16px; color:var(--color-accent-300); flex:none"></i>
           <span style="flex:1; min-width:0">
             <span style="display:block; font-size:13px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ d.name }}</span>
-            <span class="num" style="display:block; font-size:11px; margin-top:1px; color:color-mix(in srgb, var(--color-text) 50%, transparent)">{{ d.amt }} · {{ d.when }}</span>
+            <span class="num" style="display:block; font-size:12px; margin-top:1px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ d.amt }} · {{ d.when }}</span>
           </span>
-          <button sc-camel-on-click="{{ d.log }}" class="btn btn-primary" style="flex:none; height:32px; padding:0 11.2px; font-size:12px">Log it</button>
+          <button sc-camel-on-click="{{ d.log }}" class="btn btn-primary" style="flex:none; height:32px; padding:0 11.2px; font-size:12.5px">Log it</button>
         </div>
       </sc-for>
     </div>
@@ -5458,7 +5506,7 @@ textarea.input { min-height: 90px; resize: vertical; }
     <div style="display:flex; align-items:baseline; gap:8.4px">
       <h6 style="margin:0; color:color-mix(in srgb, var(--color-text) 60%, transparent)">Budgets</h6>
       <div style="flex:1"></div>
-      <button sc-camel-on-click="{{ go.budgets }}" style="background:transparent; border:0; font:500 11.5px var(--font-heading); color:var(--color-accent-300); cursor:pointer">Manage</button>
+      <button sc-camel-on-click="{{ go.budgets }}" style="background:transparent; border:0; font:500 12px var(--font-heading); color:var(--color-accent-300); cursor:pointer">Manage</button>
     </div>
     <sc-if value="{{ hasBudgets }}">
     <div style="display:flex; flex-direction:column; gap:12px; margin-top:12px">
@@ -5468,17 +5516,17 @@ textarea.input { min-height: 90px; resize: vertical; }
             <span style="display:flex; align-items:center; gap:6px"><i class="{{ b.icon }}" style="font-size:14px; color:var(--color-accent-300)"></i>{{ b.name }}</span>
             <span style="flex:1"></span>
             <span class="num" style="font-weight:500">{{ b.amt }}</span>
-            <span class="num" style="width:64px; text-align:right; color:color-mix(in srgb, var(--color-text) 45%, transparent)">{{ b.limStr }}</span>
+            <span class="num" style="width:64px; text-align:right; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ b.limStr }}</span>
           </div>
           <div style="height:5px; border-radius:3px; background:var(--color-neutral-900); margin-top:5px; overflow:hidden">
-            <div style="height:100%; width:{{ b.w }}; border-radius:3px; background:{{ b.tone }}"></div>
+            <div class="gx" style="height:100%; width:{{ b.w }}; border-radius:3px; background:{{ b.tone }}"></div>
           </div>
-          <div class="num" style="font-size:10.5px; margin-top:4px; color:{{ b.leftColor }}">{{ b.left }}</div>
+          <div class="num" style="font-size:11.5px; margin-top:4px; color:{{ b.leftColor }}">{{ b.left }}</div>
         </div>
       </sc-for>
     </div>
     <div style="display:flex; align-items:baseline; gap:8px; padding:11.2px 0 0">
-      <span style="flex:1; font-size:12px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ budgetFootLabel }}</span>
+      <span style="flex:1; font-size:12.5px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ budgetFootLabel }}</span>
       <span class="num" style="font:500 13.5px var(--font-heading)">{{ budgetFootVal }}</span>
     </div>
     </sc-if>
@@ -5492,7 +5540,7 @@ textarea.input { min-height: 90px; resize: vertical; }
     <div style="display:flex; align-items:baseline; gap:8.4px">
       <h6 style="margin:0; color:color-mix(in srgb, var(--color-text) 60%, transparent)">Top spending</h6>
       <div style="flex:1"></div>
-      <button sc-camel-on-click="{{ go.reports }}" style="background:transparent; border:0; font:500 11.5px var(--font-heading); color:var(--color-accent-300); cursor:pointer">Full report</button>
+      <button sc-camel-on-click="{{ go.reports }}" style="background:transparent; border:0; font:500 12px var(--font-heading); color:var(--color-accent-300); cursor:pointer">Full report</button>
     </div>
     <div style="display:flex; flex-direction:column; gap:11.2px; margin-top:12px">
       <sc-for list="{{ topCats }}" as="c" hint-placeholder-count="4">
@@ -5501,10 +5549,10 @@ textarea.input { min-height: 90px; resize: vertical; }
             <span style="display:flex; align-items:center; gap:6px"><i class="{{ c.icon }}" style="font-size:14px; color:var(--color-accent-300)"></i>{{ c.name }}</span>
             <span style="flex:1"></span>
             <span class="num" style="font-weight:500">{{ c.amt }}</span>
-            <span class="num" style="width:46px; text-align:right; color:color-mix(in srgb, var(--color-text) 45%, transparent)">{{ c.pct }}</span>
+            <span class="num" style="width:46px; text-align:right; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ c.pct }}</span>
           </div>
           <div style="height:5px; border-radius:3px; background:var(--color-neutral-900); margin-top:5px; overflow:hidden">
-            <div style="height:100%; width:{{ c.w }}; border-radius:3px; background:var(--color-accent-500)"></div>
+            <div class="gx" style="height:100%; width:{{ c.w }}; border-radius:3px; background:var(--color-accent-500)"></div>
           </div>
         </div>
       </sc-for>
@@ -5517,9 +5565,9 @@ textarea.input { min-height: 90px; resize: vertical; }
 </sc-if>
 
 <sc-if value="{{ isAdd }}">
-<div style="animation:riseIn .24s ease both; display:flex; flex-direction:column; min-height:100%">
+<div class="scr add1">
   <div style="display:flex; align-items:center; padding:8.4px 16.8px 0">
-    <button sc-camel-on-click="{{ go.home }}" style="width:32px; height:32px; display:grid; place-items:center; background:transparent; border:0; color:var(--color-text); cursor:pointer; margin-left:-6px"><i class="ph ph-x" style="font-size:18px"></i></button>
+    <button sc-camel-on-click="{{ go.home }}" aria-label="Close" style="width:44px; height:44px; display:grid; place-items:center; background:transparent; border:0; color:var(--color-text); cursor:pointer; margin-left:-12px"><i class="ph ph-x" style="font-size:18px"></i></button>
     <div style="flex:1; text-align:center; font:500 15px var(--font-heading)">New entry</div>
     <div style="width:32px"></div>
   </div>
@@ -5535,14 +5583,14 @@ textarea.input { min-height: 90px; resize: vertical; }
 
   <div style="text-align:center; padding:19.6px 16.8px 0">
     <div class="num" style="display:flex; align-items:baseline; justify-content:center; gap:7px">
-      <span style="font:500 19px var(--font-heading); color:color-mix(in srgb, var(--color-text) 45%, transparent)">{{ sym }}</span>
+      <span style="font:500 19px var(--font-heading); color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ sym }}</span>
       <span style="font:500 46px/1 var(--font-heading); letter-spacing:-.035em; color:{{ amtColor }}">{{ amtStr }}</span>
     </div>
   </div>
 
   <div style="padding:16.8px 16.8px 0; display:flex; flex-direction:column; gap:11.2px">
     <div>
-      <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">{{ fromLabel }}</label>
+      <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">{{ fromLabel }}</label>
       <sc-if value="{{ fromIsAccount }}" hint-placeholder-val="{{ true }}">
         <sc-raw-select class="pick" value="{{ fromId }}" sc-camel-on-change="{{ setFrom }}">
           <sc-for list="{{ acctOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.name }}</option></sc-for>
@@ -5553,7 +5601,7 @@ textarea.input { min-height: 90px; resize: vertical; }
         <sc-if value="{{ hasSources }}">
         <div class="sc" style="display:flex; gap:5px; margin-top:6px; overflow-x:auto">
           <sc-for list="{{ sourceChips }}" as="s" hint-placeholder-count="3">
-            <button sc-camel-on-click="{{ s.on }}" style="flex:none; padding:4px 9px; font-size:11.5px; font-family:var(--font-body); border-radius:6px; cursor:pointer; background:{{ s.bg }}; border:1px solid {{ s.bd }}; color:{{ s.fg }}">{{ s.label }}</button>
+            <button sc-camel-on-click="{{ s.on }}" style="flex:none; padding:4px 9px; font-size:12px; font-family:var(--font-body); border-radius:6px; cursor:pointer; background:{{ s.bg }}; border:1px solid {{ s.bd }}; color:{{ s.fg }}">{{ s.label }}</button>
           </sc-for>
         </div>
         </sc-if>
@@ -5561,7 +5609,7 @@ textarea.input { min-height: 90px; resize: vertical; }
     </div>
 
     <div>
-      <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">{{ toLabel }}</label>
+      <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">{{ toLabel }}</label>
       <sc-if value="{{ toIsAccount }}">
         <sc-raw-select class="pick" value="{{ toId }}" sc-camel-on-change="{{ setTo }}">
           <sc-for list="{{ acctOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.name }}</option></sc-for>
@@ -5572,7 +5620,7 @@ textarea.input { min-height: 90px; resize: vertical; }
         <sc-if value="{{ hasPayees }}">
         <div class="sc" style="display:flex; gap:5px; margin-top:6px; overflow-x:auto">
           <sc-for list="{{ payeeChips }}" as="p" hint-placeholder-count="3">
-            <button sc-camel-on-click="{{ p.on }}" style="flex:none; padding:4px 9px; font-size:11.5px; font-family:var(--font-body); border-radius:6px; cursor:pointer; background:{{ p.bg }}; border:1px solid {{ p.bd }}; color:{{ p.fg }}">{{ p.label }}</button>
+            <button sc-camel-on-click="{{ p.on }}" style="flex:none; padding:4px 9px; font-size:12px; font-family:var(--font-body); border-radius:6px; cursor:pointer; background:{{ p.bg }}; border:1px solid {{ p.bd }}; color:{{ p.fg }}">{{ p.label }}</button>
           </sc-for>
         </div>
         </sc-if>
@@ -5582,13 +5630,13 @@ textarea.input { min-height: 90px; resize: vertical; }
     <sc-if value="{{ needsCat }}" hint-placeholder-val="{{ true }}">
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8.4px">
       <div>
-        <label style="display:flex; align-items:baseline; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">Category<span style="flex:1"></span><button sc-camel-on-click="{{ go.cats }}" style="background:transparent; border:0; padding:0; font:500 9.5px var(--font-heading); letter-spacing:.06em; color:var(--color-accent-300); cursor:pointer">EDIT</button></label>
+        <label style="display:flex; align-items:baseline; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">Category<span style="flex:1"></span><button sc-camel-on-click="{{ go.cats }}" style="background:transparent; border:0; padding:0; font:500 11px var(--font-heading); letter-spacing:.06em; color:var(--color-accent-300); cursor:pointer">EDIT</button></label>
         <sc-raw-select class="pick" value="{{ catId }}" sc-camel-on-change="{{ setCat }}">
           <sc-for list="{{ catOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.id }}">{{ o.name }}</option></sc-for>
         </sc-raw-select>
       </div>
       <div>
-        <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">Subcategory</label>
+        <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">Subcategory</label>
         <sc-raw-select class="pick" value="{{ subId }}" sc-camel-on-change="{{ setSub }}">
           <sc-for list="{{ subOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.id }}">{{ o.name }}</option></sc-for>
         </sc-raw-select>
@@ -5598,11 +5646,11 @@ textarea.input { min-height: 90px; resize: vertical; }
 
     <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:8.4px">
       <div>
-        <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">Date</label>
+        <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">Date</label>
         <input class="fld" type="date" value="{{ date }}" sc-camel-on-change="{{ setDate }}">
       </div>
       <div>
-        <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">Note</label>
+        <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">Note</label>
         <input class="fld" placeholder="Optional" value="{{ note }}" sc-camel-on-change="{{ setNote }}">
       </div>
     </div>
@@ -5613,34 +5661,32 @@ textarea.input { min-height: 90px; resize: vertical; }
       <i class="{{ repeatIcon }}" style="font-size:18px; color:{{ repeatFg }}"></i>
       <span style="flex:1">
         <span style="display:block; font-size:13px; font-weight:500">Repeat every month</span>
-        <span style="display:block; font-size:11px; margin-top:1px; color:color-mix(in srgb, var(--color-text) 50%, transparent)">Saves a schedule you log with one tap each month</span>
+        <span style="display:block; font-size:12px; margin-top:1px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">Saves a schedule you log with one tap each month</span>
       </span>
     </button>
   </div>
 
   <div style="flex:1; min-height:14px"></div>
 
-  <div style="padding:11.2px 11.2px 0">
-    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:5.6px">
+  <div class="dock">
+    <div class="pad">
       <sc-for list="{{ pad }}" as="k" hint-placeholder-count="12">
-        <button sc-camel-on-click="{{ k.on }}" style="height:48px; display:grid; place-items:center; background:var(--color-surface); border:1px solid var(--color-divider); border-radius:var(--radius-md); color:var(--color-text); font:500 21px var(--font-heading); cursor:pointer" style-hover="background:#232c3c" style-active="background:color-mix(in srgb, var(--color-accent) 22%, transparent)">
+        <button sc-camel-on-click="{{ k.on }}" class="key" aria-label="{{ k.say }}" style-hover="background:#232c3c" style-active="background:color-mix(in srgb, var(--color-accent) 22%, transparent)">
           <sc-if value="{{ k.isDel }}"><i class="ph ph-backspace" style="font-size:20px"></i></sc-if>
           <sc-if value="{{ k.isNum }}" hint-placeholder-val="{{ true }}"><span class="num">{{ k.label }}</span></sc-if>
         </button>
       </sc-for>
     </div>
-    <button sc-camel-on-click="{{ save }}" class="btn btn-primary" style="width:100%; margin-top:11.2px; height:46px; font-size:15px; border-radius:var(--radius-md)"><i class="ph ph-check" style="font-size:17px"></i>{{ saveLabel }}</button>
+    <button sc-camel-on-click="{{ save }}" class="btn btn-primary cta" style="width:100%; margin-top:8px; height:50px; font-size:16px; border-radius:var(--radius-md)"><i class="ph ph-check" style="font-size:17px"></i>{{ saveLabel }}</button>
   </div>
-  <div style="height:11.2px"></div>
 </div>
 </sc-if>
 
 <sc-if value="{{ isLedger }}">
-<div style="animation:riseIn .26s ease both">
+<div class="scr">
   <div style="padding:8.4px 16.8px 0; display:flex; align-items:center; gap:8.4px">
-    <h4 style="margin:0; flex:1">{{ monthLabel }}</h4>
-    <button sc-camel-on-click="{{ prevMonth }}" style="width:30px; height:30px; display:grid; place-items:center; background:transparent; border:1px solid var(--color-divider); border-radius:var(--radius-md); color:var(--color-text); cursor:pointer"><i class="ph ph-caret-left" style="font-size:14px"></i></button>
-    <button sc-camel-on-click="{{ nextMonth }}" style="width:30px; height:30px; display:grid; place-items:center; background:transparent; border:1px solid var(--color-divider); border-radius:var(--radius-md); color:var(--color-text); cursor:pointer"><i class="ph ph-caret-right" style="font-size:14px"></i></button>
+    <h4 style="margin:0; flex:1">Ledger</h4>
+    <span style="font-size:12.5px; color:color-mix(in srgb, var(--color-text) 60%, transparent)">{{ txCountLabel }}</span>
   </div>
   <div style="padding:11.2px 16.8px 0">
     <div style="display:flex; align-items:center; gap:8px; background:var(--color-surface); border:1px solid var(--color-divider); border-radius:var(--radius-md); padding:7px 10px">
@@ -5657,7 +5703,7 @@ textarea.input { min-height: 90px; resize: vertical; }
   <sc-if value="{{ noResults }}">
   <div style="padding:16.8px; text-align:center">
     <i class="ph ph-magnifying-glass" style="font-size:26px; color:var(--color-neutral-600)"></i>
-    <p style="font-size:12.5px; margin:8.4px 0 0; color:color-mix(in srgb, var(--color-text) 50%, transparent)">{{ noResultsMsg }}</p>
+    <p style="font-size:12.5px; margin:8.4px 0 0; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ noResultsMsg }}</p>
   </div>
   </sc-if>
 
@@ -5666,20 +5712,20 @@ textarea.input { min-height: 90px; resize: vertical; }
     <sc-for list="{{ txDays }}" as="g" hint-placeholder-count="3">
       <div style="margin-bottom:16.8px">
         <div style="display:flex; align-items:baseline; gap:8px; padding-bottom:5.6px">
-          <span style="font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ g.label }}</span>
+          <span style="font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ g.label }}</span>
           <span style="flex:1; height:1px; background:linear-gradient(to right, var(--color-divider), transparent)"></span>
-          <span class="num" style="font-size:11.5px; color:{{ g.color }}">{{ g.total }}</span>
+          <span class="num" style="font-size:12px; color:{{ g.color }}">{{ g.total }}</span>
         </div>
         <sc-for list="{{ g.items }}" as="t" hint-placeholder-count="3">
           <button sc-camel-on-click="{{ t.on }}" style="width:100%; display:flex; align-items:center; gap:11.2px; padding:9px 0; background:transparent; border:0; border-bottom:1px solid color-mix(in srgb, var(--color-text) 6%, transparent); color:var(--color-text); font-family:var(--font-body); cursor:pointer; text-align:left" style-hover="background:rgba(233,233,237,.04)">
             <span style="width:32px; height:32px; flex:none; border-radius:var(--radius-md); background:var(--color-neutral-900); display:grid; place-items:center; color:{{ t.icColor }}"><i class="{{ t.icon }}" style="font-size:16px"></i></span>
             <span style="flex:1; min-width:0">
               <span style="display:block; font-size:13.5px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ t.title }}</span>
-              <span style="display:flex; align-items:center; gap:4px; font-size:11px; margin-top:1px; color:color-mix(in srgb, var(--color-text) 50%, transparent)">
-                <i class="{{ t.dirIcon }}" style="font-size:11px"></i>
+              <span style="display:flex; align-items:center; gap:4px; font-size:12px; margin-top:1px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">
+                <i class="{{ t.dirIcon }}" style="font-size:12px"></i>
                 <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ t.route }}</span>
               </span>
-              <span style="display:block; font-size:10.5px; margin-top:2px; color:var(--color-accent-300); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ t.cat }}</span>
+              <span style="display:block; font-size:11.5px; margin-top:2px; color:var(--color-accent-300); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ t.cat }}</span>
             </span>
             <span class="num" style="font-size:14px; font-weight:500; color:{{ t.color }}">{{ t.amt }}</span>
           </button>
@@ -5692,7 +5738,7 @@ textarea.input { min-height: 90px; resize: vertical; }
 </sc-if>
 
 <sc-if value="{{ isCats }}">
-<div style="animation:riseIn .26s ease both">
+<div class="scr">
   <div style="display:flex; align-items:center; gap:5.6px; padding:8.4px 16.8px 0">
     <span style="font:500 15px var(--font-heading)">Categories</span>
     <div style="flex:1"></div>
@@ -5705,7 +5751,7 @@ textarea.input { min-height: 90px; resize: vertical; }
         <button sc-camel-on-click="{{ s.on }}" style="flex:1; padding:8px 0; font-size:13px; font-family:var(--font-body); cursor:pointer; background:transparent; border:0; border-left:{{ s.edge }}; color:{{ s.fg }}; box-shadow:{{ s.ring }}">{{ s.label }}</button>
       </sc-for>
     </div>
-    <div style="display:flex; align-items:baseline; margin-top:11.2px; font-size:11.5px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">
+    <div style="display:flex; align-items:baseline; margin-top:11.2px; font-size:12px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">
       <span>{{ catCount }} categories · {{ subCount }} subcategories</span>
       <span style="flex:1"></span>
       <span class="num">{{ catSideTotal }}</span>
@@ -5719,7 +5765,7 @@ textarea.input { min-height: 90px; resize: vertical; }
           <span style="width:32px; height:32px; flex:none; border-radius:var(--radius-md); background:var(--color-neutral-900); display:grid; place-items:center; color:var(--color-accent-300)"><i class="{{ c.icon }}" style="font-size:16px"></i></span>
           <span style="flex:1; min-width:0">
             <span style="display:block; font-size:13.5px; font-weight:500">{{ c.name }}</span>
-            <span style="display:block; font-size:11px; margin-top:1px; color:color-mix(in srgb, var(--color-text) 50%, transparent)">{{ c.meta }}</span>
+            <span style="display:block; font-size:12px; margin-top:1px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ c.meta }}</span>
           </span>
           <span class="num" style="font-size:13.5px; font-weight:500">{{ c.amt }}</span>
           <i class="{{ c.caret }}" style="font-size:13px; opacity:.45"></i>
@@ -5730,14 +5776,14 @@ textarea.input { min-height: 90px; resize: vertical; }
           <sc-for list="{{ c.subs }}" as="s" hint-placeholder-count="3">
             <div style="display:flex; align-items:center; gap:8px; padding:5px 0 5px 43px">
               <span style="flex:1; min-width:0; font-size:12.5px; color:color-mix(in srgb, var(--color-text) 82%, transparent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ s.name }}</span>
-              <span class="num" style="font-size:12px; color:color-mix(in srgb, var(--color-text) 60%, transparent)">{{ s.amt }}</span>
-              <button sc-camel-on-click="{{ s.del }}" style="width:24px; height:24px; flex:none; display:grid; place-items:center; background:transparent; border:0; color:color-mix(in srgb, var(--color-text) 40%, transparent); cursor:pointer" style-hover="color:var(--color-accent-300)"><i class="ph ph-x" style="font-size:13px"></i></button>
+              <span class="num" style="font-size:12.5px; color:color-mix(in srgb, var(--color-text) 60%, transparent)">{{ s.amt }}</span>
+              <button sc-camel-on-click="{{ s.del }}" style="width:24px; height:24px; flex:none; display:grid; place-items:center; background:transparent; border:0; color:color-mix(in srgb, var(--color-text) 62%, transparent); cursor:pointer" style-hover="color:var(--color-accent-300)"><i class="ph ph-x" style="font-size:13px"></i></button>
             </div>
           </sc-for>
           <div style="display:flex; gap:14px; margin:9px 0 0 43px">
-            <button sc-camel-on-click="{{ c.addSub }}" style="display:flex; align-items:center; gap:5px; background:transparent; border:0; font:500 11.5px var(--font-heading); color:var(--color-accent-300); cursor:pointer; padding:0"><i class="ph ph-plus" style="font-size:12px"></i>Subcategory</button>
-            <button sc-camel-on-click="{{ c.rename }}" style="display:flex; align-items:center; gap:5px; background:transparent; border:0; font:500 11.5px var(--font-heading); color:color-mix(in srgb, var(--color-text) 60%, transparent); cursor:pointer; padding:0"><i class="ph ph-pencil-simple" style="font-size:12px"></i>Rename</button>
-            <button sc-camel-on-click="{{ c.del }}" style="display:flex; align-items:center; gap:5px; background:transparent; border:0; font:500 11.5px var(--font-heading); color:color-mix(in srgb, var(--color-text) 60%, transparent); cursor:pointer; padding:0"><i class="ph ph-trash" style="font-size:12px"></i>Delete</button>
+            <button sc-camel-on-click="{{ c.addSub }}" style="display:flex; align-items:center; gap:5px; background:transparent; border:0; font:500 12px var(--font-heading); color:var(--color-accent-300); cursor:pointer; padding:0"><i class="ph ph-plus" style="font-size:12.5px"></i>Subcategory</button>
+            <button sc-camel-on-click="{{ c.rename }}" style="display:flex; align-items:center; gap:5px; background:transparent; border:0; font:500 12px var(--font-heading); color:color-mix(in srgb, var(--color-text) 60%, transparent); cursor:pointer; padding:0"><i class="ph ph-pencil-simple" style="font-size:12.5px"></i>Rename</button>
+            <button sc-camel-on-click="{{ c.del }}" style="display:flex; align-items:center; gap:5px; background:transparent; border:0; font:500 12px var(--font-heading); color:color-mix(in srgb, var(--color-text) 60%, transparent); cursor:pointer; padding:0"><i class="ph ph-trash" style="font-size:12.5px"></i>Delete</button>
           </div>
         </div>
         </sc-if>
@@ -5748,7 +5794,7 @@ textarea.input { min-height: 90px; resize: vertical; }
 </sc-if>
 
 <sc-if value="{{ isAccounts }}">
-<div style="animation:riseIn .26s ease both">
+<div class="scr">
   <div style="display:flex; align-items:center; gap:5.6px; padding:8.4px 16.8px 0">
     <span style="font:500 15px var(--font-heading)">Accounts</span>
     <div style="flex:1"></div>
@@ -5756,13 +5802,13 @@ textarea.input { min-height: 90px; resize: vertical; }
   </div>
 
   <div style="padding:19.6px 16.8px 0">
-    <div style="font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--color-accent)">Net worth</div>
-    <div class="num" style="font:500 32px/1 var(--font-heading); letter-spacing:-.03em; margin-top:5.6px; text-shadow:{{ glowShadow }}">{{ netWorthStr }}</div>
+    <div style="font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--color-accent)">Net worth</div>
+    <div class="num" data-roll="netWorthStr" style="font:500 32px/1 var(--font-heading); letter-spacing:-.03em; margin-top:5.6px; text-shadow:{{ glowShadow }}">{{ netWorthStr }}</div>
     <div style="display:flex; height:7px; border-radius:4px; overflow:hidden; gap:1.5px; margin-top:14px">
-      <div style="width:{{ assetW }}; background:var(--color-accent-500)"></div>
-      <div style="width:{{ debtW }}; background:var(--color-neutral-600)"></div>
+      <div class="gx" style="width:{{ assetW }}; background:var(--color-accent-500)"></div>
+      <div class="gx" style="width:{{ debtW }}; background:var(--color-neutral-600)"></div>
     </div>
-    <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:11.5px">
+    <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:12px">
       <span class="num">Assets <span style="color:var(--color-accent-300)">{{ assetsStr }}</span></span>
       <span class="num">Debts <span style="color:color-mix(in srgb, var(--color-text) 60%, transparent)">{{ debtsStr }}</span></span>
     </div>
@@ -5775,7 +5821,7 @@ textarea.input { min-height: 90px; resize: vertical; }
           <span style="width:34px; height:34px; flex:none; border-radius:var(--radius-md); background:var(--color-neutral-900); display:grid; place-items:center; color:var(--color-accent-300)"><i class="{{ a.icon }}" style="font-size:17px"></i></span>
           <span style="flex:1; min-width:0">
             <span style="display:block; font-size:14px; font-weight:500">{{ a.name }}</span>
-            <span style="display:block; font-size:11px; margin-top:1px; color:color-mix(in srgb, var(--color-text) 50%, transparent)">{{ a.sub }}</span>
+            <span style="display:block; font-size:12px; margin-top:1px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ a.sub }}</span>
           </span>
           <span class="num" style="font-size:14px; font-weight:500; color:{{ a.color }}">{{ a.bal }}</span>
         </button>
@@ -5787,11 +5833,11 @@ textarea.input { min-height: 90px; resize: vertical; }
 </sc-if>
 
 <sc-if value="{{ isBills }}">
-<div style="animation:riseIn .26s ease both">
+<div class="scr">
   <div style="display:flex; align-items:center; gap:5.6px; padding:8.4px 16.8px 0">
     <span style="font:500 15px var(--font-heading)">Repeating entries</span>
     <div style="flex:1"></div>
-    <span style="font-size:11.5px; color:color-mix(in srgb, var(--color-text) 50%, transparent)">{{ monthLabel }}</span>
+    <span style="font-size:12px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ monthLabel }}</span>
   </div>
 
   <sc-if value="{{ billsEmpty }}" hint-placeholder-val="{{ true }}">
@@ -5799,7 +5845,7 @@ textarea.input { min-height: 90px; resize: vertical; }
     <div style="background:var(--color-surface); border-radius:var(--radius-md); padding:19.6px 16.8px; text-align:center; box-shadow:var(--shadow-sm)">
       <i class="ph ph-repeat" style="font-size:30px; color:var(--color-accent-400)"></i>
       <div style="font:500 16px var(--font-heading); margin-top:11.2px">No schedules yet</div>
-      <p style="font-size:12.5px; margin:5.6px 0 0; color:color-mix(in srgb, var(--color-text) 55%, transparent); text-wrap:pretty">Rent, salary, subscriptions — anything that comes back every month. Tick “Repeat every month” while adding an entry and it lands here, ready to log with one tap.</p>
+      <p style="font-size:12.5px; margin:5.6px 0 0; color:color-mix(in srgb, var(--color-text) 62%, transparent); text-wrap:pretty">Rent, salary, subscriptions — anything that comes back every month. Tick “Repeat every month” while adding an entry and it lands here, ready to log with one tap.</p>
       <button sc-camel-on-click="{{ go.add }}" class="btn btn-primary" style="width:100%; height:40px; margin-top:14px"><i class="ph ph-plus" style="font-size:15px"></i>Add an entry</button>
     </div>
   </div>
@@ -5812,8 +5858,8 @@ textarea.input { min-height: 90px; resize: vertical; }
           <i class="{{ b.icon }}" style="font-size:16px; color:var(--color-accent-300); flex:none"></i>
           <span style="flex:1; min-width:0">
             <span style="display:block; font-size:13.5px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ b.name }}</span>
-            <span style="display:block; font-size:11px; margin-top:1px; color:color-mix(in srgb, var(--color-text) 50%, transparent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ b.sub }}</span>
-            <span class="num" style="display:block; font-size:10.5px; margin-top:3px; color:{{ b.statusColor }}">{{ b.status }}</span>
+            <span style="display:block; font-size:12px; margin-top:1px; color:color-mix(in srgb, var(--color-text) 62%, transparent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ b.sub }}</span>
+            <span class="num" style="display:block; font-size:11.5px; margin-top:3px; color:{{ b.statusColor }}">{{ b.status }}</span>
           </span>
           <span class="num" style="font-size:13px; font-weight:500; flex:none">{{ b.amt }}</span>
         </button>
@@ -5821,39 +5867,39 @@ textarea.input { min-height: 90px; resize: vertical; }
         <span style="flex:none; width:32px; height:32px; display:grid; place-items:center; color:var(--color-accent-600)"><i class="ph ph-check-circle" style="font-size:19px"></i></span>
         </sc-if>
         <sc-if value="{{ b.notDone }}" hint-placeholder-val="{{ true }}">
-        <button sc-camel-on-click="{{ b.log }}" class="btn btn-primary" style="flex:none; height:32px; padding:0 11.2px; font-size:12px">Log</button>
+        <button sc-camel-on-click="{{ b.log }}" class="btn btn-primary" style="flex:none; height:32px; padding:0 11.2px; font-size:12.5px">Log</button>
         </sc-if>
       </div>
     </sc-for>
-    <p class="num" style="font-size:11px; margin:5.6px 0 22.4px; color:color-mix(in srgb, var(--color-text) 45%, transparent)">{{ billsCount }}</p>
+    <p class="num" style="font-size:12px; margin:5.6px 0 22.4px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ billsCount }}</p>
   </div>
 </div>
 </sc-if>
 
 <sc-if value="{{ isBudgets }}">
-<div style="animation:riseIn .26s ease both">
+<div class="scr">
   <div style="display:flex; align-items:center; gap:5.6px; padding:8.4px 16.8px 0">
     <span style="font:500 15px var(--font-heading)">Budgets</span>
     <div style="flex:1"></div>
-    <span style="font-size:11.5px; color:color-mix(in srgb, var(--color-text) 50%, transparent)">{{ monthLabel }}</span>
+    <span style="font-size:12px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ monthLabel }}</span>
   </div>
 
   <div style="padding:19.6px 16.8px 0">
-    <div style="font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--color-accent)">Spent against limits</div>
-    <div class="num" style="font:500 32px/1 var(--font-heading); letter-spacing:-.03em; margin-top:5.6px; text-shadow:{{ glowShadow }}">{{ budHeadline }}</div>
-    <div class="num" style="font-size:12px; margin-top:6px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ budOfStr }}</div>
+    <div style="font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--color-accent)">Spent against limits</div>
+    <div class="num" data-roll="budHeadline" style="font:500 32px/1 var(--font-heading); letter-spacing:-.03em; margin-top:5.6px; text-shadow:{{ glowShadow }}">{{ budHeadline }}</div>
+    <div class="num" style="font-size:12.5px; margin-top:6px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ budOfStr }}</div>
     <div style="height:7px; border-radius:4px; background:var(--color-neutral-900); margin-top:14px; overflow:hidden">
-      <div style="height:100%; width:{{ budBarW }}; border-radius:4px; background:{{ budBarTone }}"></div>
+      <div class="gx" style="height:100%; width:{{ budBarW }}; border-radius:4px; background:{{ budBarTone }}"></div>
     </div>
-    <div style="display:flex; justify-content:space-between; gap:8px; margin-top:8px; font-size:11.5px">
+    <div style="display:flex; justify-content:space-between; gap:8px; margin-top:8px; font-size:12px">
       <span class="num" style="color:var(--color-accent-300)">{{ budLeftStr }}</span>
-      <span class="num" style="color:color-mix(in srgb, var(--color-text) 50%, transparent)">{{ budDaysStr }}</span>
+      <span class="num" style="color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ budDaysStr }}</span>
     </div>
   </div>
 
   <div style="padding:22.4px 16.8px 0">
-    <h6 style="margin:0 0 6px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Expense categories</h6>
-    <p style="font-size:11.5px; margin:0 0 11.2px; color:color-mix(in srgb, var(--color-text) 50%, transparent); text-wrap:pretty">Tap a category to say what you want to keep it under. Limits repeat every month and change nothing in your ledger — they only colour these bars.</p>
+    <h6 style="margin:0 0 6px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">Expense categories</h6>
+    <p style="font-size:12px; margin:0 0 11.2px; color:color-mix(in srgb, var(--color-text) 62%, transparent); text-wrap:pretty">Tap a category to say what you want to keep it under. Limits repeat every month and change nothing in your ledger — they only colour these bars.</p>
     <div style="display:flex; flex-direction:column; gap:5.6px">
       <sc-for list="{{ budRows }}" as="b" hint-placeholder-count="6">
         <button sc-camel-on-click="{{ b.on }}" style="display:block; width:100%; padding:11.2px; background:var(--color-surface); border:0; border-radius:var(--radius-md); box-shadow:var(--shadow-sm); color:var(--color-text); font-family:var(--font-body); cursor:pointer; text-align:left" style-hover="background:#1e2634">
@@ -5861,20 +5907,20 @@ textarea.input { min-height: 90px; resize: vertical; }
             <i class="{{ b.icon }}" style="font-size:16px; color:var(--color-accent-300)"></i>
             <span style="flex:1; min-width:0; font-size:13.5px; font-weight:500">{{ b.name }}</span>
             <span class="num" style="font-size:13px; font-weight:500">{{ b.amt }}</span>
-            <span class="num" style="font-size:11.5px; color:color-mix(in srgb, var(--color-text) 45%, transparent)">{{ b.limStr }}</span>
+            <span class="num" style="font-size:12px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ b.limStr }}</span>
           </span>
-          <span style="display:block; height:5px; border-radius:3px; background:var(--color-neutral-900); margin-top:8px; overflow:hidden"><span style="display:block; height:100%; width:{{ b.w }}; border-radius:3px; background:{{ b.tone }}"></span></span>
-          <span class="num" style="display:block; font-size:10.5px; margin-top:5px; color:{{ b.leftColor }}">{{ b.left }}</span>
+          <span style="display:block; height:5px; border-radius:3px; background:var(--color-neutral-900); margin-top:8px; overflow:hidden"><span class="gx" style="display:block; height:100%; width:{{ b.w }}; border-radius:3px; background:{{ b.tone }}"></span></span>
+          <span class="num" style="display:block; font-size:11.5px; margin-top:5px; color:{{ b.leftColor }}">{{ b.left }}</span>
         </button>
       </sc-for>
     </div>
-    <p class="num" style="font-size:11px; margin:11.2px 0 22.4px; color:color-mix(in srgb, var(--color-text) 45%, transparent)">{{ budCount }}</p>
+    <p class="num" style="font-size:12px; margin:11.2px 0 22.4px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ budCount }}</p>
   </div>
 </div>
 </sc-if>
 
 <sc-if value="{{ isReports }}">
-<div style="animation:riseIn .26s ease both">
+<div class="scr">
   <div style="display:flex; align-items:center; gap:6px; padding:12px 16px 0; flex-wrap:wrap">
     <h4 style="margin:0; flex:1; min-width:120px">Reports</h4>
     <button sc-camel-on-click="{{ doExcel }}" class="btn btn-primary" style="height:34px; padding:0 11px; font-size:12.5px; flex:none"><i class="ph ph-file-xls" style="font-size:15px"></i>Excel</button>
@@ -5884,20 +5930,20 @@ textarea.input { min-height: 90px; resize: vertical; }
 
   <div style="padding:14px 16px 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:9px">
     <div>
-      <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 52%, transparent); margin-bottom:5px">Report</label>
+      <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">Report</label>
       <sc-raw-select class="pick" value="{{ repTypeVal }}" sc-camel-on-change="{{ setRepType }}">
         <sc-for list="{{ repTypeOpts }}" as="o" hint-placeholder-count="9"><option value="{{ o.k }}">{{ o.label }}</option></sc-for>
       </sc-raw-select>
     </div>
     <div>
-      <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 52%, transparent); margin-bottom:5px">Period</label>
+      <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">Period</label>
       <sc-raw-select class="pick" value="{{ repPeriodVal }}" sc-camel-on-change="{{ setRepPeriod }}">
         <sc-for list="{{ repPeriodOpts }}" as="o" hint-placeholder-count="6"><option value="{{ o.k }}">{{ o.label }}</option></sc-for>
       </sc-raw-select>
     </div>
     <sc-if value="{{ notStatement }}" hint-placeholder-val="{{ true }}">
     <div>
-      <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 52%, transparent); margin-bottom:5px">Order</label>
+      <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">Order</label>
       <sc-raw-select class="pick" value="{{ repSortVal }}" sc-camel-on-change="{{ setRepSort }}">
         <sc-for list="{{ repSortOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.k }}">{{ o.label }}</option></sc-for>
       </sc-raw-select>
@@ -5905,7 +5951,7 @@ textarea.input { min-height: 90px; resize: vertical; }
     </sc-if>
     <sc-if value="{{ isStatement }}">
     <div>
-      <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 52%, transparent); margin-bottom:5px">Account</label>
+      <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">Account</label>
       <sc-raw-select class="pick" value="{{ stAcctVal }}" sc-camel-on-change="{{ setStAcct }}">
         <sc-for list="{{ stAcctOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.id }}">{{ o.name }}</option></sc-for>
       </sc-raw-select>
@@ -5917,11 +5963,11 @@ textarea.input { min-height: 90px; resize: vertical; }
   <div style="padding:14px 16.8px 0">
     <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8.4px; max-width:420px">
       <div>
-        <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">From</label>
+        <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">From</label>
         <input class="fld" type="date" value="{{ repFrom }}" sc-camel-on-change="{{ setRepFrom }}">
       </div>
       <div>
-        <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">To</label>
+        <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">To</label>
         <input class="fld" type="date" value="{{ repTo }}" sc-camel-on-change="{{ setRepTo }}">
       </div>
     </div>
@@ -5931,18 +5977,18 @@ textarea.input { min-height: 90px; resize: vertical; }
   <div style="padding:20px 16px 0">
     <div style="height:1px; background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent)"></div>
     <div style="padding-top:18px">
-      <div style="font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--color-accent)">{{ repTitle }}</div>
+      <div style="font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--color-accent)">{{ repTitle }}</div>
       <div class="num" style="font:500 32px/1.1 var(--font-heading); letter-spacing:-.03em; margin-top:7px; text-shadow:{{ glowShadow }}">{{ repHeadline }}</div>
-      <div style="font-size:12px; margin-top:7px; color:color-mix(in srgb, var(--color-text) 58%, transparent)">{{ repSub }}</div>
+      <div style="font-size:12.5px; margin-top:7px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ repSub }}</div>
     </div>
   </div>
 
   <div style="padding:16px 16px 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(196px,1fr)); gap:8px">
     <sc-for list="{{ repKpis }}" as="k" hint-placeholder-count="6">
       <div style="background:var(--color-surface); border-radius:var(--radius-md); padding:12px 13px; box-shadow:var(--shadow-sm)">
-        <div style="font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ k.label }}</div>
+        <div style="font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ k.label }}</div>
         <div class="num" style="font:500 19px/1.2 var(--font-heading); margin-top:7px">{{ k.value }}</div>
-        <div class="num" style="font-size:10.5px; margin-top:4px; color:{{ k.color }}">{{ k.sub }}</div>
+        <div class="num" style="font-size:11.5px; margin-top:4px; color:{{ k.color }}">{{ k.sub }}</div>
       </div>
     </sc-for>
   </div>
@@ -5951,21 +5997,21 @@ textarea.input { min-height: 90px; resize: vertical; }
   <div style="padding:20px 16px 0">
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
       <div style="position:relative; flex:1; min-width:180px">
-        <i class="ph ph-magnifying-glass" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:14px; color:color-mix(in srgb, var(--color-text) 42%, transparent)"></i>
+        <i class="ph ph-magnifying-glass" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:14px; color:color-mix(in srgb, var(--color-text) 62%, transparent)"></i>
         <input class="fld" value="{{ stQuery }}" sc-camel-on-change="{{ setStQuery }}" placeholder="Find a line — payee, category, note, ref" style="padding-left:31px">
       </div>
       <div style="display:flex; gap:2px; padding:2px; border:1px solid var(--color-divider); border-radius:var(--radius-md); flex:none">
         <sc-for list="{{ stSideOpts }}" as="o" hint-placeholder-count="3">
-          <button sc-camel-on-click="{{ o.on }}" style="height:32px; padding:0 12px; border:0; border-radius:7px; cursor:pointer; font:500 12px var(--font-body); background:{{ o.bg }}; color:{{ o.fg }}">{{ o.label }}</button>
+          <button sc-camel-on-click="{{ o.on }}" style="height:32px; padding:0 12px; border:0; border-radius:7px; cursor:pointer; font:500 12.5px var(--font-body); background:{{ o.bg }}; color:{{ o.fg }}">{{ o.label }}</button>
         </sc-for>
       </div>
     </div>
 
     <div style="display:flex; align-items:center; gap:9px; margin-top:11px; padding:11px 13px; background:var(--color-surface); border-radius:var(--radius-md); box-shadow:var(--shadow-sm); flex-wrap:wrap">
       <i class="ph ph-seal-check" style="font-size:18px; flex:none; color:var(--color-accent)"></i>
-      <span class="num" style="font-size:12px; color:var(--color-accent-200)">{{ stBalNote }}</span>
+      <span class="num" style="font-size:12.5px; color:var(--color-accent-200)">{{ stBalNote }}</span>
       <div style="flex:1; min-width:8px"></div>
-      <span style="font-size:11.5px; color:color-mix(in srgb, var(--color-text) 50%, transparent)">{{ stShownNote }}</span>
+      <span style="font-size:12px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ stShownNote }}</span>
     </div>
 
     <sc-if value="{{ hasStRows }}" hint-placeholder-val="{{ true }}">
@@ -6000,13 +6046,13 @@ textarea.input { min-height: 90px; resize: vertical; }
             <sc-raw-tr class="strow" sc-camel-on-click="{{ r.on }}" style="cursor:pointer">
               <sc-raw-td class="num" style="color:color-mix(in srgb, var(--color-text) 38%, transparent)">{{ r.no }}</sc-raw-td>
               <sc-raw-td class="num" style="white-space:nowrap">{{ r.dateStr }}</sc-raw-td>
-              <sc-raw-td class="st-ref num" style="font-size:10.5px; color:color-mix(in srgb, var(--color-text) 40%, transparent)">{{ r.ref }}</sc-raw-td>
+              <sc-raw-td class="st-ref num" style="font-size:11.5px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ r.ref }}</sc-raw-td>
               <sc-raw-td>
                 <span style="display:block; font-weight:500">{{ r.desc }}</span>
-                <span style="display:block; font-size:10.5px; margin-top:2px; color:color-mix(in srgb, var(--color-text) 45%, transparent)">{{ r.note }}</span>
+                <span style="display:block; font-size:11.5px; margin-top:2px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ r.note }}</span>
               </sc-raw-td>
-              <sc-raw-td class="st-cat" style="font-size:11.5px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ r.cat }}</sc-raw-td>
-              <sc-raw-td style="font-size:11.5px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ r.acctCol }}</sc-raw-td>
+              <sc-raw-td class="st-cat" style="font-size:12px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ r.cat }}</sc-raw-td>
+              <sc-raw-td style="font-size:12px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ r.acctCol }}</sc-raw-td>
               <sc-raw-td class="r num" style="color:{{ r.drColor }}">{{ r.drStr }}</sc-raw-td>
               <sc-raw-td class="r num" style="color:{{ r.crColor }}">{{ r.crStr }}</sc-raw-td>
               <sc-raw-td class="r num" style="font-weight:500; color:{{ r.balColor }}">{{ r.balStr }}</sc-raw-td>
@@ -6031,30 +6077,30 @@ textarea.input { min-height: 90px; resize: vertical; }
 
     <div class="st-cards" style="flex-direction:column; margin-top:11px; background:var(--color-surface); border-radius:var(--radius-md); overflow:hidden; box-shadow:var(--shadow-sm)">
       <div style="display:flex; align-items:baseline; gap:8px; padding:11px 13px; background:var(--color-neutral-900)">
-        <span style="font-size:9.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--color-accent)">Opening · {{ stOpenDate }}</span>
+        <span style="font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--color-accent)">Opening · {{ stOpenDate }}</span>
         <div style="flex:1"></div>
         <span class="num" style="font:500 13.5px var(--font-heading); color:var(--color-accent-200)">{{ stOpenAmt }}</span>
       </div>
       <sc-for list="{{ stRows }}" as="r" hint-placeholder-count="6">
         <button sc-camel-on-click="{{ r.on }}" style="display:flex; align-items:flex-start; gap:10px; width:100%; padding:11px 13px; background:transparent; border:0; border-top:1px solid color-mix(in srgb, var(--color-text) 6%, transparent); color:var(--color-text); font-family:var(--font-body); text-align:left; cursor:pointer" style-hover="background:#1e2634">
-          <span class="num" style="flex:none; width:26px; padding-top:2px; font-size:10.5px; color:color-mix(in srgb, var(--color-text) 34%, transparent)">{{ r.no }}</span>
+          <span class="num" style="flex:none; width:26px; padding-top:2px; font-size:11.5px; color:color-mix(in srgb, var(--color-text) 34%, transparent)">{{ r.no }}</span>
           <span style="flex:1; min-width:0">
             <span style="display:block; font-size:13.5px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ r.desc }}</span>
-            <span class="num" style="display:block; font-size:10.5px; margin-top:3px; color:color-mix(in srgb, var(--color-text) 46%, transparent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ r.line2 }}</span>
+            <span class="num" style="display:block; font-size:11.5px; margin-top:3px; color:color-mix(in srgb, var(--color-text) 62%, transparent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ r.line2 }}</span>
           </span>
           <span style="flex:none; text-align:right">
             <span class="num" style="display:block; font-size:13.5px; font-weight:500; color:{{ r.sideColor }}">{{ r.sideStr }}</span>
-            <span class="num" style="display:block; font-size:10.5px; margin-top:3px; color:color-mix(in srgb, var(--color-text) 46%, transparent)">bal {{ r.balStr }}</span>
+            <span class="num" style="display:block; font-size:11.5px; margin-top:3px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">bal {{ r.balStr }}</span>
           </span>
         </button>
       </sc-for>
       <div style="padding:12px 13px; background:var(--color-neutral-900); border-top:1.5px solid color-mix(in srgb, var(--color-text) 18%, transparent)">
         <div style="display:flex; align-items:baseline; gap:8px">
-          <span style="font-size:9.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--color-accent)">Closing · {{ stCloseDate }}</span>
+          <span style="font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--color-accent)">Closing · {{ stCloseDate }}</span>
           <div style="flex:1"></div>
           <span class="num" style="font:500 16px var(--font-heading)">{{ stCloseAmt }}</span>
         </div>
-        <div class="num" style="margin-top:5px; font-size:11px; color:color-mix(in srgb, var(--color-text) 50%, transparent)">debits {{ stDrTotal }} · credits {{ stCrTotal }}</div>
+        <div class="num" style="margin-top:5px; font-size:12px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">debits {{ stDrTotal }} · credits {{ stCrTotal }}</div>
       </div>
     </div>
     </sc-if>
@@ -6062,30 +6108,30 @@ textarea.input { min-height: 90px; resize: vertical; }
     <sc-if value="{{ stEmpty }}">
     <div style="padding:26px 4px; text-align:center">
       <i class="ph ph-receipt" style="font-size:28px; color:var(--color-neutral-600)"></i>
-      <p style="font-size:12.5px; margin:9px 0 0; color:color-mix(in srgb, var(--color-text) 52%, transparent); text-wrap:pretty">{{ stEmptyNote }}</p>
+      <p style="font-size:12.5px; margin:9px 0 0; color:color-mix(in srgb, var(--color-text) 62%, transparent); text-wrap:pretty">{{ stEmptyNote }}</p>
     </div>
     </sc-if>
 
-    <p style="font-size:11px; margin:12px 2px 0; color:color-mix(in srgb, var(--color-text) 45%, transparent); text-wrap:pretty">{{ stFootNote }}</p>
+    <p style="font-size:12px; margin:12px 2px 0; color:color-mix(in srgb, var(--color-text) 62%, transparent); text-wrap:pretty">{{ stFootNote }}</p>
   </div>
   </sc-if>
 
   <sc-if value="{{ isTrace }}">
   <div style="padding:22px 16px 0">
     <div style="display:flex; align-items:center; gap:9px; padding:0 2px 9px; border-bottom:1px solid color-mix(in srgb, var(--color-text) 14%, transparent)">
-      <span style="flex:1; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Category › subcategory › payment</span>
-      <button sc-camel-on-click="{{ traceToggleAll }}" class="btn btn-ghost" style="height:27px; padding:0 9px; font-size:11.5px; flex:none"><i class="{{ traceAllIcon }}" style="font-size:13px"></i>{{ traceAllLabel }}</button>
-      <span style="flex:none; width:96px; text-align:right; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Amount</span>
+      <span style="flex:1; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent)">Category › subcategory › payment</span>
+      <button sc-camel-on-click="{{ traceToggleAll }}" class="btn btn-ghost" style="height:27px; padding:0 9px; font-size:12px; flex:none"><i class="{{ traceAllIcon }}" style="font-size:13px"></i>{{ traceAllLabel }}</button>
+      <span style="flex:none; width:96px; text-align:right; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent)">Amount</span>
     </div>
     <sc-for list="{{ traceRows }}" as="r" hint-placeholder-count="6">
       <button sc-camel-on-click="{{ r.on }}" class="trrow" style="display:flex; align-items:center; gap:9px; width:100%; padding:{{ r.pad }}; background:{{ r.bg }}; border:0; border-bottom:1px solid color-mix(in srgb, var(--color-text) 6%, transparent); color:var(--color-text); font-family:var(--font-body); text-align:left; cursor:pointer">
-        <i class="{{ r.caret }}" style="flex:none; width:13px; font-size:12px; color:color-mix(in srgb, var(--color-text) 40%, transparent)"></i>
+        <i class="{{ r.caret }}" style="flex:none; width:13px; font-size:12.5px; color:color-mix(in srgb, var(--color-text) 62%, transparent)"></i>
         <i class="{{ r.icon }}" style="flex:none; font-size:16px; color:{{ r.iconColor }}"></i>
         <span style="flex:1; min-width:0">
           <span style="display:block; font-size:13.5px; font-weight:{{ r.weight }}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ r.label }}</span>
-          <span class="num" style="display:block; font-size:10.5px; margin-top:2px; color:color-mix(in srgb, var(--color-text) 45%, transparent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ r.meta }}</span>
+          <span class="num" style="display:block; font-size:11.5px; margin-top:2px; color:color-mix(in srgb, var(--color-text) 62%, transparent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ r.meta }}</span>
         </span>
-        <span class="num" style="flex:none; width:58px; text-align:right; font-size:11px; color:color-mix(in srgb, var(--color-text) 48%, transparent)">{{ r.pct }}</span>
+        <span class="num" style="flex:none; width:58px; text-align:right; font-size:12px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ r.pct }}</span>
         <span class="num" style="flex:none; width:96px; text-align:right; font-size:13.5px; font-weight:500">{{ r.amt }}</span>
       </button>
     </sc-for>
@@ -6099,7 +6145,7 @@ textarea.input { min-height: 90px; resize: vertical; }
   <sc-if value="{{ repEmpty }}">
   <div style="padding:24px 16px 0; text-align:center">
     <i class="ph ph-chart-bar" style="font-size:28px; color:var(--color-neutral-600)"></i>
-    <p style="font-size:12.5px; margin:9px 0 0; color:color-mix(in srgb, var(--color-text) 52%, transparent)">Nothing recorded in this period yet.</p>
+    <p style="font-size:12.5px; margin:9px 0 0; color:color-mix(in srgb, var(--color-text) 62%, transparent)">Nothing recorded in this period yet.</p>
   </div>
   </sc-if>
 
@@ -6111,7 +6157,7 @@ textarea.input { min-height: 90px; resize: vertical; }
         <div style="position:absolute; inset:26px; border-radius:50%; background:var(--color-surface); display:grid; place-items:center; text-align:center">
           <span>
             <span class="num" style="display:block; font:500 17px var(--font-heading)">{{ donutCenter }}</span>
-            <span style="display:block; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; margin-top:3px; color:color-mix(in srgb, var(--color-text) 50%, transparent)">{{ donutCenterLabel }}</span>
+            <span style="display:block; font-size:11px; letter-spacing:.08em; text-transform:uppercase; margin-top:3px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ donutCenterLabel }}</span>
           </span>
         </div>
       </div>
@@ -6121,7 +6167,7 @@ textarea.input { min-height: 90px; resize: vertical; }
             <span style="width:10px; height:10px; flex:none; border-radius:3px; background:{{ s.color }}"></span>
             <span style="flex:1; min-width:0; font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ s.label }}</span>
             <span class="num" style="font-size:12.5px; font-weight:500">{{ s.amt }}</span>
-            <span class="num" style="width:48px; text-align:right; font-size:11.5px; color:color-mix(in srgb, var(--color-text) 50%, transparent)">{{ s.pct }}</span>
+            <span class="num" style="width:48px; text-align:right; font-size:12px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ s.pct }}</span>
           </div>
         </sc-for>
       </div>
@@ -6135,7 +6181,7 @@ textarea.input { min-height: 90px; resize: vertical; }
       <div style="display:flex; align-items:baseline; gap:10px">
         <h6 style="margin:0; color:color-mix(in srgb, var(--color-text) 60%, transparent)">Month by month</h6>
         <div style="flex:1"></div>
-        <span style="display:flex; align-items:center; gap:10px; font-size:10.5px; color:color-mix(in srgb, var(--color-text) 50%, transparent)">
+        <span style="display:flex; align-items:center; gap:10px; font-size:11.5px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">
           <span style="display:flex; align-items:center; gap:4px"><span style="width:8px; height:8px; border-radius:2px; background:var(--color-accent-500)"></span>in</span>
           <span style="display:flex; align-items:center; gap:4px"><span style="width:8px; height:8px; border-radius:2px; background:var(--color-neutral-700)"></span>out</span>
         </span>
@@ -6144,11 +6190,11 @@ textarea.input { min-height: 90px; resize: vertical; }
         <sc-for list="{{ barRows }}" as="b" hint-placeholder-count="4">
           <div style="flex:1; min-width:44px; display:flex; flex-direction:column; align-items:center; gap:7px">
             <span style="display:flex; align-items:flex-end; justify-content:center; gap:4px; width:100%; height:120px; border-bottom:1px solid color-mix(in srgb, var(--color-text) 12%, transparent)">
-              <span style="flex:1; max-width:18px; height:{{ b.hIn }}; background:var(--color-accent-500); border-radius:3px 3px 0 0"></span>
-              <span style="flex:1; max-width:18px; height:{{ b.hOut }}; background:var(--color-neutral-700); border-radius:3px 3px 0 0"></span>
+              <span class="gy" style="flex:1; max-width:18px; height:{{ b.hIn }}; background:var(--color-accent-500); border-radius:3px 3px 0 0"></span>
+              <span class="gy" style="flex:1; max-width:18px; height:{{ b.hOut }}; background:var(--color-neutral-700); border-radius:3px 3px 0 0"></span>
             </span>
-            <span style="font-size:10.5px; font-weight:500; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ b.label }}</span>
-            <span class="num" style="font-size:10px; color:{{ b.color }}">{{ b.net }}</span>
+            <span style="font-size:11.5px; font-weight:500; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ b.label }}</span>
+            <span class="num" style="font-size:11px; color:{{ b.color }}">{{ b.net }}</span>
           </div>
         </sc-for>
       </div>
@@ -6159,9 +6205,9 @@ textarea.input { min-height: 90px; resize: vertical; }
   <sc-if value="{{ hasRepRows }}">
   <div style="padding:24px 16px 0">
     <div style="display:grid; grid-template-columns:minmax(0,1fr) 62px 112px; gap:10px; padding:0 2px 8px; border-bottom:1px solid color-mix(in srgb, var(--color-text) 14%, transparent)">
-      <span style="font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ repColA }}</span>
-      <span style="font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; text-align:right; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Share</span>
-      <span style="font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; text-align:right; color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ repColB }}</span>
+      <span style="font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ repColA }}</span>
+      <span style="font-size:11px; letter-spacing:.1em; text-transform:uppercase; text-align:right; color:color-mix(in srgb, var(--color-text) 62%, transparent)">Share</span>
+      <span style="font-size:11px; letter-spacing:.1em; text-transform:uppercase; text-align:right; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ repColB }}</span>
     </div>
     <sc-for list="{{ repRows }}" as="r" hint-placeholder-count="6">
       <div style="display:grid; grid-template-columns:minmax(0,1fr) 62px 112px; gap:10px; align-items:center; padding:11px 2px; border-bottom:1px solid color-mix(in srgb, var(--color-text) 7%, transparent)">
@@ -6170,10 +6216,10 @@ textarea.input { min-height: 90px; resize: vertical; }
             <i class="{{ r.icon }}" style="font-size:15px; color:var(--color-accent-300); flex:none"></i>
             <span style="flex:1; min-width:0; font-size:13.5px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ r.label }}</span>
           </span>
-          <span class="num" style="display:block; font-size:10.5px; margin-top:3px; padding-left:23px; color:color-mix(in srgb, var(--color-text) 48%, transparent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ r.meta }}</span>
-          <span style="display:block; height:4px; border-radius:2px; background:var(--color-neutral-900); margin:7px 0 0 23px; overflow:hidden"><span style="display:block; height:100%; width:{{ r.w }}; border-radius:2px; background:var(--color-accent-500)"></span></span>
+          <span class="num" style="display:block; font-size:11.5px; margin-top:3px; padding-left:23px; color:color-mix(in srgb, var(--color-text) 62%, transparent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ r.meta }}</span>
+          <span style="display:block; height:4px; border-radius:2px; background:var(--color-neutral-900); margin:7px 0 0 23px; overflow:hidden"><span class="gx" style="display:block; height:100%; width:{{ r.w }}; border-radius:2px; background:var(--color-accent-500)"></span></span>
         </span>
-        <span class="num" style="font-size:12px; text-align:right; color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ r.pct }}</span>
+        <span class="num" style="font-size:12.5px; text-align:right; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ r.pct }}</span>
         <span class="num" style="font-size:13.5px; font-weight:500; text-align:right; color:{{ r.color }}">{{ r.a }}</span>
       </div>
     </sc-for>
@@ -6186,25 +6232,25 @@ textarea.input { min-height: 90px; resize: vertical; }
 
   <div style="padding:24px 16px 24px">
     <button sc-camel-on-click="{{ doBackup }}" class="btn btn-secondary" style="width:100%; height:42px"><i class="ph ph-download-simple" style="font-size:16px"></i>Back up everything as a file</button>
-    <p style="font-size:11px; margin:10px 0 0; color:color-mix(in srgb, var(--color-text) 45%, transparent); text-wrap:pretty">Excel gives you a real workbook — a summary sheet, the report above, every entry, your accounts, instalments and budgets, with live numbers you can sort and pivot. PDF opens your device's print sheet — choose “Save to Files” or “Save as PDF”. CSV is a single plain table.</p>
+    <p style="font-size:12px; margin:10px 0 0; color:color-mix(in srgb, var(--color-text) 62%, transparent); text-wrap:pretty">Excel gives you a real workbook — a summary sheet, the report above, every entry, your accounts, instalments and budgets, with live numbers you can sort and pivot. PDF opens your device's print sheet — choose “Save to Files” or “Save as PDF”. CSV is a single plain table.</p>
   </div>
 </div>
 </sc-if>
 
 <sc-if value="{{ isSettings }}">
-<div style="animation:riseIn .26s ease both">
+<div class="scr">
   <div style="padding:8.4px 16.8px 0"><h4 style="margin:0">Setup</h4></div>
 
   <div style="padding:19.6px 16.8px 0">
-    <h6 style="margin:0 0 8.4px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Currency symbol</h6>
+    <h6 style="margin:0 0 8.4px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">Currency symbol</h6>
     <div style="display:flex; gap:8.4px; align-items:center">
       <input class="fld" value="{{ curInput }}" sc-camel-on-change="{{ setCurrency }}" style="max-width:110px; text-align:center; font:500 16px var(--font-heading)">
-      <span class="num" style="font-size:12.5px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Shows as {{ curSample }}</span>
+      <span class="num" style="font-size:12.5px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">Shows as {{ curSample }}</span>
     </div>
   </div>
 
   <div style="padding:19.6px 16.8px 0">
-    <h6 style="margin:0 0 8.4px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Accent colour</h6>
+    <h6 style="margin:0 0 8.4px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">Accent colour</h6>
     <div style="display:flex; gap:8.4px; flex-wrap:wrap">
       <sc-for list="{{ accentOpts }}" as="a" hint-placeholder-count="4">
         <button sc-camel-on-click="{{ a.on }}" style="display:flex; align-items:center; gap:8px; padding:7px 11.2px; border-radius:var(--radius-md); cursor:pointer; font:500 12.5px var(--font-body); background:{{ a.bg }}; border:1px solid {{ a.bd }}; color:{{ a.fg }}">
@@ -6215,37 +6261,37 @@ textarea.input { min-height: 90px; resize: vertical; }
   </div>
 
   <div style="padding:19.6px 16.8px 0">
-    <h6 style="margin:0 0 8.4px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Numbers</h6>
+    <h6 style="margin:0 0 8.4px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">Numbers</h6>
     <button sc-camel-on-click="{{ toggleDecimals }}" style="display:flex; align-items:center; gap:9px; width:100%; padding:11.2px; background:var(--color-surface); border:0; border-radius:var(--radius-md); box-shadow:var(--shadow-sm); color:var(--color-text); font-family:var(--font-body); cursor:pointer; text-align:left" style-hover="background:#1e2634">
       <i class="{{ decIcon }}" style="font-size:18px; color:{{ decFg }}"></i>
       <span style="flex:1">
         <span style="display:block; font-size:13px; font-weight:500">Show decimals</span>
-        <span class="num" style="display:block; font-size:11px; margin-top:2px; color:color-mix(in srgb, var(--color-text) 50%, transparent)">Every amount reads as {{ curSample }}</span>
+        <span class="num" style="display:block; font-size:12px; margin-top:2px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">Every amount reads as {{ curSample }}</span>
       </span>
     </button>
   </div>
 
   <div style="padding:19.6px 16.8px 0">
-    <h6 style="margin:0 0 8.4px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Display size</h6>
+    <h6 style="margin:0 0 8.4px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">Display size</h6>
     <div style="display:flex; gap:5.6px; flex-wrap:wrap">
       <sc-for list="{{ zoomOpts }}" as="z" hint-placeholder-count="4">
         <button sc-camel-on-click="{{ z.on }}" style="flex:1; min-width:78px; padding:9px 8px; border-radius:var(--radius-md); cursor:pointer; font-family:var(--font-body); background:{{ z.bg }}; border:1px solid {{ z.bd }}; color:{{ z.fg }}">
           <span style="display:block; font:500 13px var(--font-heading)">{{ z.label }}</span>
-          <span class="num" style="display:block; font-size:10px; margin-top:2px; opacity:.7">{{ z.meta }}</span>
+          <span class="num" style="display:block; font-size:11px; margin-top:2px; opacity:.7">{{ z.meta }}</span>
         </button>
       </sc-for>
     </div>
-    <p style="font-size:11.5px; margin:9px 0 0; color:color-mix(in srgb, var(--color-text) 55%, transparent); text-wrap:pretty">Sets the size of the whole app so you never pinch or zoom out. The statement table also drops its least useful columns by itself as the screen narrows, and turns into stacked rows on a phone — so a line is never cut off.</p>
+    <p style="font-size:12px; margin:9px 0 0; color:color-mix(in srgb, var(--color-text) 62%, transparent); text-wrap:pretty">Sets the size of the whole app so you never pinch or zoom out. The statement table also drops its least useful columns by itself as the screen narrows, and turns into stacked rows on a phone — so a line is never cut off.</p>
   </div>
 
   <div style="padding:19.6px 16.8px 0">
-    <h6 style="margin:0 0 8.4px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Structure</h6>
+    <h6 style="margin:0 0 8.4px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">Structure</h6>
     <div style="background:var(--color-surface); border-radius:var(--radius-md); overflow:hidden">
       <sc-for list="{{ structRows }}" as="r" hint-placeholder-count="2">
         <button sc-camel-on-click="{{ r.on }}" style="display:flex; align-items:center; gap:11.2px; width:100%; padding:11.2px; background:transparent; border:0; border-bottom:1px solid color-mix(in srgb, var(--color-text) 6%, transparent); color:var(--color-text); font-family:var(--font-body); cursor:pointer; text-align:left" style-hover="background:#1e2634">
           <i class="{{ r.icon }}" style="font-size:17px; color:var(--color-accent-300)"></i>
           <span style="flex:1; font-size:13.5px">{{ r.label }}</span>
-          <span style="font-size:12.5px; color:color-mix(in srgb, var(--color-text) 50%, transparent)">{{ r.value }}</span>
+          <span style="font-size:12.5px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ r.value }}</span>
           <i class="ph ph-caret-right" style="font-size:13px; opacity:.4"></i>
         </button>
       </sc-for>
@@ -6253,16 +6299,16 @@ textarea.input { min-height: 90px; resize: vertical; }
   </div>
 
   <div style="padding:19.6px 16.8px 0">
-    <h6 style="margin:0 0 8.4px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Your data</h6>
+    <h6 style="margin:0 0 8.4px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">Your data</h6>
     <div style="background:var(--color-surface); border-radius:var(--radius-md); padding:11.2px">
       <div style="display:flex; align-items:center; gap:9px">
         <i class="ph ph-hard-drives" style="font-size:18px; color:var(--color-accent-300)"></i>
         <div style="flex:1">
           <div style="font-size:13px; font-weight:500">Stored on this device only</div>
-          <div class="num" style="font-size:11px; margin-top:2px; color:color-mix(in srgb, var(--color-text) 50%, transparent)">{{ dataSummary }}</div>
+          <div class="num" style="font-size:12px; margin-top:2px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ dataSummary }}</div>
         </div>
       </div>
-      <p style="font-size:11.5px; margin:9px 0 0; color:color-mix(in srgb, var(--color-text) 55%, transparent); text-wrap:pretty">Nothing is uploaded and nothing expires. Keep a Backup file somewhere safe — that is your only copy if you clear the browser or change phone.</p>
+      <p style="font-size:12px; margin:9px 0 0; color:color-mix(in srgb, var(--color-text) 62%, transparent); text-wrap:pretty">Nothing is uploaded and nothing expires. Keep a Backup file somewhere safe — that is your only copy if you clear the browser or change phone.</p>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:5.6px; margin-top:12px">
         <button sc-camel-on-click="{{ doBackup }}" class="btn btn-secondary" style="height:38px; font-size:12.5px"><i class="ph ph-download-simple" style="font-size:15px"></i>Backup</button>
         <label class="btn btn-secondary" style="height:38px; font-size:12.5px; cursor:pointer"><i class="ph ph-upload-simple" style="font-size:15px"></i>Restore<input type="file" accept="application/json,.json" sc-camel-on-change="{{ doRestore }}" style="display:none"></label>
@@ -6274,8 +6320,8 @@ textarea.input { min-height: 90px; resize: vertical; }
   </div>
 
   <div style="padding:19.6px 16.8px 22.4px">
-    <h6 style="margin:0 0 8.4px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Keep it one tap away</h6>
-    <div style="background:var(--color-surface); border-radius:var(--radius-md); padding:11.2px; font-size:12px; line-height:1.6; color:color-mix(in srgb, var(--color-text) 70%, transparent)">
+    <h6 style="margin:0 0 8.4px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">Keep it one tap away</h6>
+    <div style="background:var(--color-surface); border-radius:var(--radius-md); padding:11.2px; font-size:12.5px; line-height:1.6; color:color-mix(in srgb, var(--color-text) 70%, transparent)">
       <div style="display:flex; gap:8px"><span class="num" style="color:var(--color-accent-300)">1</span><span>iPhone: open this page in Safari, tap Share, then <strong style="color:var(--color-text); font-weight:500">Add to Home Screen</strong>.</span></div>
       <div style="display:flex; gap:8px"><span class="num" style="color:var(--color-accent-300)">2</span><span>Mac or Windows: bookmark it, or use Chrome's <strong style="color:var(--color-text); font-weight:500">Install page as app</strong>.</span></div>
       <div style="display:flex; gap:8px"><span class="num" style="color:var(--color-accent-300)">3</span><span>Either way it opens full screen and works with no internet — your data stays in that browser, so keep a Backup file.</span></div>
@@ -6285,7 +6331,7 @@ textarea.input { min-height: 90px; resize: vertical; }
 </sc-if>
 
 <sc-if value="{{ isCredit }}">
-<div style="animation:riseIn .26s ease both">
+<div class="scr">
   <div style="display:flex; align-items:center; gap:8px; padding:12px 16px 0">
     <h4 style="margin:0; flex:1">Credit &amp; instalments</h4>
     <button sc-camel-on-click="{{ newPlan }}" class="btn btn-primary" style="height:36px; padding:0 13px; font-size:13px; flex:none"><i class="ph ph-plus" style="font-size:15px"></i>New plan</button>
@@ -6293,20 +6339,20 @@ textarea.input { min-height: 90px; resize: vertical; }
 
   <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; padding:16px 16px 0">
     <div style="background:var(--color-surface); border-radius:var(--radius-md); padding:13px; box-shadow:var(--shadow-sm)">
-      <div style="font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 58%, transparent)">Total owed</div>
+      <div style="font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent)">Total owed</div>
       <div class="num" style="font:500 24px/1.15 var(--font-heading); margin-top:8px">{{ creditOwed }}</div>
-      <div class="num" style="font-size:10.5px; margin-top:5px; color:color-mix(in srgb, var(--color-text) 48%, transparent); text-wrap:pretty">{{ creditOwedSub }}</div>
+      <div class="num" style="font-size:11.5px; margin-top:5px; color:color-mix(in srgb, var(--color-text) 62%, transparent); text-wrap:pretty">{{ creditOwedSub }}</div>
     </div>
     <div style="background:var(--color-surface); border-radius:var(--radius-md); padding:13px; box-shadow:var(--shadow-sm)">
-      <div style="font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--color-accent)">Due every month</div>
+      <div style="font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--color-accent)">Due every month</div>
       <div class="num" style="font:500 24px/1.15 var(--font-heading); margin-top:8px">{{ commitStr }}</div>
-      <div class="num" style="font-size:10.5px; margin-top:5px; color:color-mix(in srgb, var(--color-text) 48%, transparent); text-wrap:pretty">{{ commitSub }}</div>
+      <div class="num" style="font-size:11.5px; margin-top:5px; color:color-mix(in srgb, var(--color-text) 62%, transparent); text-wrap:pretty">{{ commitSub }}</div>
     </div>
     <div style="background:var(--color-surface); border-radius:var(--radius-md); padding:13px; box-shadow:var(--shadow-sm)">
-      <div style="font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 58%, transparent)">Credit available</div>
+      <div style="font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent)">Credit available</div>
       <div class="num" style="font:500 24px/1.15 var(--font-heading); margin-top:8px">{{ creditAvail }}</div>
-      <div style="height:5px; border-radius:3px; background:var(--color-neutral-900); margin-top:9px; overflow:hidden"><div style="height:100%; width:{{ utilW }}; border-radius:3px; background:{{ utilTone }}"></div></div>
-      <div class="num" style="font-size:10.5px; margin-top:5px; color:color-mix(in srgb, var(--color-text) 48%, transparent)">{{ creditAvailSub }}</div>
+      <div style="height:5px; border-radius:3px; background:var(--color-neutral-900); margin-top:9px; overflow:hidden"><div class="gx" style="height:100%; width:{{ utilW }}; border-radius:3px; background:{{ utilTone }}"></div></div>
+      <div class="num" style="font-size:11.5px; margin-top:5px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ creditAvailSub }}</div>
     </div>
   </div>
 
@@ -6320,22 +6366,22 @@ textarea.input { min-height: 90px; resize: vertical; }
             <span style="width:36px; height:36px; flex:none; border-radius:var(--radius-md); background:var(--color-neutral-900); display:grid; place-items:center; color:var(--color-accent-300)"><i class="{{ c.icon }}" style="font-size:18px"></i></span>
             <span style="flex:1; min-width:0">
               <span style="display:block; font-size:14px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ c.name }}</span>
-              <span style="display:block; font-size:11px; margin-top:2px; color:color-mix(in srgb, var(--color-text) 50%, transparent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ c.type }}</span>
+              <span style="display:block; font-size:12px; margin-top:2px; color:color-mix(in srgb, var(--color-text) 62%, transparent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ c.type }}</span>
             </span>
             <span style="flex:none; text-align:right">
               <span class="num" style="display:block; font:500 15px var(--font-heading)">{{ c.used }}</span>
-              <span class="num" style="display:block; font-size:10.5px; margin-top:2px; color:color-mix(in srgb, var(--color-text) 48%, transparent)">{{ c.limStr }}</span>
+              <span class="num" style="display:block; font-size:11.5px; margin-top:2px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ c.limStr }}</span>
             </span>
           </span>
           <sc-if value="{{ c.hasLimit }}">
-          <span style="display:block; height:6px; border-radius:3px; background:var(--color-neutral-900); margin-top:12px; overflow:hidden"><span style="display:block; height:100%; width:{{ c.w }}; border-radius:3px; background:{{ c.tone }}"></span></span>
+          <span style="display:block; height:6px; border-radius:3px; background:var(--color-neutral-900); margin-top:12px; overflow:hidden"><span class="gx" style="display:block; height:100%; width:{{ c.w }}; border-radius:3px; background:{{ c.tone }}"></span></span>
           </sc-if>
           <span style="display:flex; align-items:baseline; gap:8px; margin-top:7px">
-            <span class="num" style="flex:1; font-size:11.5px; color:var(--color-accent-300)">{{ c.avail }}</span>
-            <span class="num" style="font-size:11.5px; color:color-mix(in srgb, var(--color-text) 50%, transparent)">{{ c.util }}</span>
+            <span class="num" style="flex:1; font-size:12px; color:var(--color-accent-300)">{{ c.avail }}</span>
+            <span class="num" style="font-size:12px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ c.util }}</span>
           </span>
           <sc-if value="{{ c.warn }}">
-          <span class="num" style="display:block; font-size:11px; margin-top:5px; color:var(--color-accent-200)">{{ c.warn }}</span>
+          <span class="num" style="display:block; font-size:12px; margin-top:5px; color:var(--color-accent-200)">{{ c.warn }}</span>
           </sc-if>
         </button>
       </sc-for>
@@ -6350,7 +6396,7 @@ textarea.input { min-height: 90px; resize: vertical; }
     <div style="background:var(--color-surface); border-radius:var(--radius-md); padding:20px 16px; text-align:center; box-shadow:var(--shadow-sm)">
       <i class="ph ph-cardholder" style="font-size:30px; color:var(--color-accent-400)"></i>
       <div style="font:500 16px var(--font-heading); margin-top:11px">Nothing on instalments yet</div>
-      <p style="font-size:12.5px; margin:6px 0 0; color:color-mix(in srgb, var(--color-text) 58%, transparent); text-wrap:pretty">Add what you are paying off — the total, the number of months, and where the payment comes from. Ledger works out the monthly amount, what is left, and when it ends.</p>
+      <p style="font-size:12.5px; margin:6px 0 0; color:color-mix(in srgb, var(--color-text) 62%, transparent); text-wrap:pretty">Add what you are paying off — the total, the number of months, and where the payment comes from. Ledger works out the monthly amount, what is left, and when it ends.</p>
       <button sc-camel-on-click="{{ newPlan }}" class="btn btn-primary" style="width:100%; height:42px; margin-top:14px"><i class="ph ph-plus" style="font-size:16px"></i>Add a plan or loan</button>
     </div>
     </sc-if>
@@ -6362,22 +6408,22 @@ textarea.input { min-height: 90px; resize: vertical; }
             <span style="width:36px; height:36px; flex:none; border-radius:var(--radius-md); background:var(--color-neutral-900); display:grid; place-items:center; color:var(--color-accent-300)"><i class="{{ p.icon }}" style="font-size:18px"></i></span>
             <button sc-camel-on-click="{{ p.on }}" style="flex:1; min-width:0; background:transparent; border:0; padding:0; color:var(--color-text); font-family:var(--font-body); cursor:pointer; text-align:left">
               <span style="display:block; font-size:14.5px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ p.name }}</span>
-              <span class="num" style="display:block; font-size:11px; margin-top:2px; color:color-mix(in srgb, var(--color-text) 50%, transparent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ p.provider }} · {{ p.totalStr }}</span>
+              <span class="num" style="display:block; font-size:12px; margin-top:2px; color:color-mix(in srgb, var(--color-text) 62%, transparent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ p.provider }} · {{ p.totalStr }}</span>
             </button>
             <span style="flex:none; text-align:right">
               <span class="num" style="display:block; font:500 15px var(--font-heading)">{{ p.monthly }}</span>
-              <span style="display:block; font-size:10.5px; margin-top:2px; color:color-mix(in srgb, var(--color-text) 48%, transparent)">{{ p.months }}</span>
+              <span style="display:block; font-size:11.5px; margin-top:2px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ p.months }}</span>
             </span>
           </div>
           <div style="height:6px; border-radius:3px; background:var(--color-neutral-900); margin-top:12px; overflow:hidden">
-            <div style="height:100%; width:{{ p.w }}; border-radius:3px; background:{{ p.tone }}"></div>
+            <div class="gx" style="height:100%; width:{{ p.w }}; border-radius:3px; background:{{ p.tone }}"></div>
           </div>
           <div style="display:flex; align-items:baseline; gap:8px; margin-top:7px">
-            <span class="num" style="flex:1; font-size:11.5px; color:var(--color-accent-300)">{{ p.paidLabel }} · {{ p.pctStr }}</span>
-            <span class="num" style="font-size:11.5px; font-weight:500">{{ p.remainStr }}</span>
+            <span class="num" style="flex:1; font-size:12px; color:var(--color-accent-300)">{{ p.paidLabel }} · {{ p.pctStr }}</span>
+            <span class="num" style="font-size:12px; font-weight:500">{{ p.remainStr }}</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px; margin-top:12px">
-            <span class="num" style="flex:1; min-width:0; font-size:11px; color:color-mix(in srgb, var(--color-text) 52%, transparent)">{{ p.nextStr }}</span>
+            <span class="num" style="flex:1; min-width:0; font-size:12px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ p.nextStr }}</span>
             <sc-if value="{{ p.canLog }}" hint-placeholder-val="{{ true }}">
             <button sc-camel-on-click="{{ p.log }}" class="btn btn-primary" style="height:34px; padding:0 12px; font-size:12.5px; flex:none"><i class="ph ph-check" style="font-size:14px"></i>Log payment</button>
             </sc-if>
@@ -6386,14 +6432,14 @@ textarea.input { min-height: 90px; resize: vertical; }
         </div>
       </sc-for>
     </div>
-    <p style="font-size:11.5px; margin:12px 0 0; color:color-mix(in srgb, var(--color-text) 48%, transparent); text-wrap:pretty">{{ creditNote }}</p>
+    <p style="font-size:12px; margin:12px 0 0; color:color-mix(in srgb, var(--color-text) 62%, transparent); text-wrap:pretty">{{ creditNote }}</p>
   </div>
   <div style="height:20px"></div>
 </div>
 </sc-if>
 
 <sc-if value="{{ isMore }}">
-<div style="animation:riseIn .26s ease both">
+<div class="scr">
   <div style="padding:12px 16px 0"><h4 style="margin:0">{{ moreTitle }}</h4></div>
   <div style="padding:16px 16px 0; display:flex; flex-direction:column; gap:6px">
     <sc-for list="{{ moreRows }}" as="r" hint-placeholder-count="6">
@@ -6401,9 +6447,9 @@ textarea.input { min-height: 90px; resize: vertical; }
         <span style="width:36px; height:36px; flex:none; border-radius:var(--radius-md); background:var(--color-neutral-900); display:grid; place-items:center; color:var(--color-accent-300)"><i class="{{ r.icon }}" style="font-size:18px"></i></span>
         <span style="flex:1; min-width:0">
           <span style="display:block; font-size:14px; font-weight:500">{{ r.label }}</span>
-          <span style="display:block; font-size:11.5px; margin-top:2px; color:color-mix(in srgb, var(--color-text) 50%, transparent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ r.sub }}</span>
+          <span style="display:block; font-size:12px; margin-top:2px; color:color-mix(in srgb, var(--color-text) 62%, transparent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ r.sub }}</span>
         </span>
-        <span class="num" style="font-size:12px; flex:none; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ r.value }}</span>
+        <span class="num" style="font-size:12.5px; flex:none; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ r.value }}</span>
         <i class="ph ph-caret-right" style="font-size:14px; opacity:.4; flex:none"></i>
       </button>
     </sc-for>
@@ -6415,44 +6461,46 @@ textarea.input { min-height: 90px; resize: vertical; }
 <div style="height:8px"></div>
 </main>
 
-<nav class="narrow-only" style="position:fixed; left:0; right:0; bottom:0; z-index:65; background:color-mix(in srgb, var(--color-bg) 96%, transparent); backdrop-filter:blur(18px); border-top:1px solid color-mix(in srgb, var(--color-text) 10%, transparent); padding-bottom:env(safe-area-inset-bottom)">
-  <div style="display:flex; align-items:stretch; flex:1; max-width:560px; margin:0 auto">
+<nav class="narrow-only{{ tabHide }}" style="position:fixed; left:0; right:0; bottom:0; z-index:65; background:color-mix(in srgb, var(--color-bg) 96%, transparent); backdrop-filter:blur(18px); border-top:1px solid color-mix(in srgb, var(--color-text) 10%, transparent); padding-bottom:env(safe-area-inset-bottom)">
+  <div style="position:relative; display:flex; align-items:stretch; flex:1; max-width:560px; margin:0 auto">
+    <span class="ink" style="transform:translateX({{ inkX }})"></span>
     <sc-for list="{{ tabBar }}" as="t" hint-placeholder-count="5">
-      <button sc-camel-on-click="{{ t.on }}" style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:58px; padding:6px 2px 8px; background:transparent; border:0; border-top:2px solid {{ t.ind }}; color:{{ t.lfg }}; cursor:pointer; font-family:var(--font-body)">
-        <span style="width:{{ t.box }}; height:{{ t.box }}; display:grid; place-items:center; border-radius:50%; background:{{ t.bg }}; color:{{ t.fg }}"><i class="{{ t.icon }}" style="font-size:{{ t.size }}"></i></span>
-        <span style="font-size:10px; font-weight:500; letter-spacing:.01em">{{ t.label }}</span>
+      <button sc-camel-on-click="{{ t.on }}" style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:58px; padding:8px 2px; background:transparent; border:0; color:{{ t.lfg }}; cursor:pointer; font-family:var(--font-body)">
+        <span class="{{ t.cls }}" style="width:{{ t.box }}; height:{{ t.box }}; display:grid; place-items:center; border-radius:50%; background:{{ t.bg }}; color:{{ t.fg }}"><i class="{{ t.icon }}" style="font-size:{{ t.size }}"></i></span>
+        <span style="font-size:11px; font-weight:500; letter-spacing:.01em">{{ t.label }}</span>
       </button>
     </sc-for>
   </div>
 </nav>
 
 <sc-if value="{{ toast }}">
-<div style="position:fixed; left:16px; right:16px; bottom:calc(72px + env(safe-area-inset-bottom)); max-width:520px; margin:0 auto; z-index:70; display:flex; align-items:center; gap:9px; padding:11.2px; border-radius:var(--radius-md); background:var(--color-accent-900); box-shadow:var(--shadow-md); animation:toastIn .26s ease both">
+<div style="position:fixed; left:16px; right:16px; bottom:calc(72px + env(safe-area-inset-bottom)); max-width:520px; margin:0 auto; z-index:70; display:flex; align-items:center; gap:9px; padding:5px 11.2px; border-radius:var(--radius-md); background:var(--color-accent-900); box-shadow:var(--shadow-md); animation:toastIn .26s var(--eo) both" role="status">
   <i class="ph ph-check-circle" style="font-size:19px; color:var(--color-accent-300); flex:none"></i>
   <span style="flex:1; font-size:12.5px; line-height:1.4; text-wrap:pretty">{{ toast }}</span>
-  <button sc-camel-on-click="{{ clearToast }}" style="background:transparent; border:0; color:var(--color-accent-300); cursor:pointer; flex:none; padding:2px"><i class="ph ph-x" style="font-size:14px"></i></button>
+  <sc-if value="{{ canUndo }}"><button sc-camel-on-click="{{ undoLast }}" style="min-height:44px; padding:0 8px; background:transparent; border:0; font:500 14px var(--font-body); color:var(--color-accent-200); cursor:pointer; flex:none">Undo</button></sc-if>
+  <button sc-camel-on-click="{{ clearToast }}" aria-label="Close message" style="width:44px; height:44px; margin-right:-8px; display:grid; place-items:center; background:transparent; border:0; color:var(--color-accent-300); cursor:pointer; flex:none; padding:0"><i class="ph ph-x" style="font-size:14px"></i></button>
 </div>
 </sc-if>
 
 <sc-if value="{{ sheetOpen }}">
-<div style="position:fixed; inset:0; z-index:80; display:flex; align-items:center; justify-content:center; padding:16.8px; background:rgba(5,7,11,.72); backdrop-filter:blur(4px)">
-  <button sc-camel-on-click="{{ closeSheet }}" style="position:absolute; inset:0; background:transparent; border:0; cursor:pointer"></button>
-  <div class="sc" style="position:relative; width:100%; max-width:452px; max-height:86vh; overflow-y:auto; background:var(--color-surface); border-radius:var(--radius-lg); box-shadow:var(--shadow-lg); padding:16.8px; animation:popIn .22s ease both">
+<div class="shade">
+  <button sc-camel-on-click="{{ closeSheet }}" aria-hidden="true" tabindex="-1" style="position:absolute; inset:0; background:transparent; border:0; cursor:pointer"></button>
+  <div class="sc panel" role="dialog" aria-modal="true" aria-label="{{ sheetTitle }}">
     <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px">
       <span style="font:500 17px var(--font-heading); flex:1">{{ sheetTitle }}</span>
-      <button sc-camel-on-click="{{ closeSheet }}" style="width:30px; height:30px; display:grid; place-items:center; background:transparent; border:0; color:var(--color-text); cursor:pointer"><i class="ph ph-x" style="font-size:17px"></i></button>
+      <button sc-camel-on-click="{{ closeSheet }}" aria-label="Close" style="width:44px; height:44px; margin:-7px -10px -7px 0; display:grid; place-items:center; background:transparent; border:0; color:var(--color-text); cursor:pointer"><i class="ph ph-x" style="font-size:17px"></i></button>
     </div>
 
     <sc-if value="{{ sheetHasName }}" hint-placeholder-val="{{ true }}">
     <div style="margin-bottom:11.2px">
-      <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">{{ sheetNameLabel }}</label>
+      <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">{{ sheetNameLabel }}</label>
       <input class="fld" value="{{ sheetText }}" sc-camel-on-change="{{ setSheetText }}" placeholder="{{ sheetPlaceholder }}">
     </div>
     </sc-if>
 
     <sc-if value="{{ sheetHasType }}">
     <div style="margin-bottom:11.2px">
-      <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">Type</label>
+      <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">Type</label>
       <sc-raw-select class="pick" value="{{ sheetType }}" sc-camel-on-change="{{ setSheetType }}">
         <sc-for list="{{ typeOpts }}" as="t" hint-placeholder-count="5"><option value="{{ t.k }}">{{ t.label }}</option></sc-for>
       </sc-raw-select>
@@ -6461,76 +6509,76 @@ textarea.input { min-height: 90px; resize: vertical; }
 
     <sc-if value="{{ sheetHasNum }}">
     <div style="margin-bottom:11.2px">
-      <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">{{ sheetNumLabel }}</label>
+      <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">{{ sheetNumLabel }}</label>
       <input class="fld num" value="{{ sheetNum }}" sc-camel-on-change="{{ setSheetNum }}" inputmode="decimal" placeholder="0">
     </div>
     </sc-if>
 
     <sc-if value="{{ sheetHasLimit }}">
     <div style="margin-bottom:11.2px">
-      <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">{{ sheetLimitLabel }}</label>
+      <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">{{ sheetLimitLabel }}</label>
       <input class="fld num" value="{{ sheetLimit }}" sc-camel-on-change="{{ setSheetLimit }}" inputmode="decimal" placeholder="0">
-      <p style="font-size:11px; margin:6px 0 0; color:color-mix(in srgb, var(--color-text) 48%, transparent); text-wrap:pretty">Ledger shows how much of the limit is used and what is left to spend.</p>
+      <p style="font-size:12px; margin:6px 0 0; color:color-mix(in srgb, var(--color-text) 62%, transparent); text-wrap:pretty">Ledger shows how much of the limit is used and what is left to spend.</p>
     </div>
     </sc-if>
 
     <sc-if value="{{ sheetIsPlan }}">
     <div style="display:flex; flex-direction:column; gap:11px; margin-bottom:12px">
       <div>
-        <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">What are you paying off</label>
+        <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">What are you paying off</label>
         <input class="fld" value="{{ sheetText }}" sc-camel-on-change="{{ setSheetText }}" placeholder="e.g. iPhone 15, car loan, fridge">
       </div>
       <div>
-        <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">Kind</label>
+        <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">Kind</label>
         <sc-raw-select class="pick" value="{{ pKind }}" sc-camel-on-change="{{ setPKind }}">
           <sc-for list="{{ planKindOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.k }}">{{ o.label }}</option></sc-for>
         </sc-raw-select>
       </div>
       <div>
-        <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">Who is financing it</label>
+        <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">Who is financing it</label>
         <input class="fld" value="{{ pProv }}" sc-camel-on-change="{{ setPProv }}" placeholder="e.g. Valu, Aman, CIB, the shop">
         <div class="sc" style="display:flex; gap:5px; margin-top:6px; overflow-x:auto">
           <sc-for list="{{ providerChips }}" as="c" hint-placeholder-count="6">
-            <button sc-camel-on-click="{{ c.on }}" style="flex:none; padding:5px 10px; font-size:11.5px; font-family:var(--font-body); border-radius:6px; cursor:pointer; background:{{ c.bg }}; border:1px solid {{ c.bd }}; color:{{ c.fg }}">{{ c.label }}</button>
+            <button sc-camel-on-click="{{ c.on }}" style="flex:none; padding:5px 10px; font-size:12px; font-family:var(--font-body); border-radius:6px; cursor:pointer; background:{{ c.bg }}; border:1px solid {{ c.bd }}; color:{{ c.fg }}">{{ c.label }}</button>
           </sc-for>
         </div>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px">
         <div>
-          <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">Total amount</label>
+          <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">Total amount</label>
           <input class="fld num" value="{{ sheetNum }}" sc-camel-on-change="{{ setSheetNum }}" inputmode="decimal" placeholder="0">
         </div>
         <div>
-          <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">Paid upfront</label>
+          <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">Paid upfront</label>
           <input class="fld num" value="{{ pDown }}" sc-camel-on-change="{{ setPDown }}" inputmode="decimal" placeholder="0">
         </div>
       </div>
       <div>
-        <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">How many months</label>
+        <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">How many months</label>
         <input class="fld num" value="{{ pMonths }}" sc-camel-on-change="{{ setPMonths }}" inputmode="numeric" placeholder="12">
         <div class="sc" style="display:flex; gap:5px; margin-top:6px; overflow-x:auto">
           <sc-for list="{{ monthOpts }}" as="c" hint-placeholder-count="9">
-            <button sc-camel-on-click="{{ c.on }}" style="flex:none; padding:5px 10px; font-size:11.5px; font-family:var(--font-body); border-radius:6px; cursor:pointer; background:{{ c.bg }}; border:1px solid {{ c.bd }}; color:{{ c.fg }}">{{ c.label }}</button>
+            <button sc-camel-on-click="{{ c.on }}" style="flex:none; padding:5px 10px; font-size:12px; font-family:var(--font-body); border-radius:6px; cursor:pointer; background:{{ c.bg }}; border:1px solid {{ c.bd }}; color:{{ c.fg }}">{{ c.label }}</button>
           </sc-for>
         </div>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px">
         <div>
-          <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">Monthly payment</label>
+          <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">Monthly payment</label>
           <input class="fld num" value="{{ pMonthly }}" sc-camel-on-change="{{ setPMonthly }}" inputmode="decimal" placeholder="{{ planMonthlyPlaceholder }}">
         </div>
         <div>
-          <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">First payment due</label>
+          <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">First payment due</label>
           <input class="fld" type="date" value="{{ pStart }}" sc-camel-on-change="{{ setPStart }}">
         </div>
       </div>
       <div>
-        <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">Paid from</label>
+        <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">Paid from</label>
         <sc-raw-select class="pick" value="{{ pAcct }}" sc-camel-on-change="{{ setPAcct }}">
           <sc-for list="{{ acctOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.name }}</option></sc-for>
         </sc-raw-select>
       </div>
-      <div class="num" style="display:flex; align-items:flex-start; gap:8px; padding:11px; background:var(--color-neutral-900); border-radius:var(--radius-md); font-size:12px; line-height:1.5; color:var(--color-accent-200); text-wrap:pretty">
+      <div class="num" style="display:flex; align-items:flex-start; gap:8px; padding:11px; background:var(--color-neutral-900); border-radius:var(--radius-md); font-size:12.5px; line-height:1.5; color:var(--color-accent-200); text-wrap:pretty">
         <i class="ph ph-calculator" style="font-size:16px; flex:none; margin-top:1px"></i><span>{{ planCalc }}</span>
       </div>
     </div>
@@ -6547,7 +6595,7 @@ textarea.input { min-height: 90px; resize: vertical; }
         <sc-for list="{{ monthGrid }}" as="m" hint-placeholder-count="12">
           <button sc-camel-on-click="{{ m.on }}" style="padding:11px 4px; border-radius:var(--radius-md); cursor:pointer; font-family:var(--font-body); background:{{ m.bg }}; border:1px solid {{ m.bd }}; color:{{ m.fg }}">
             <span style="display:block; font:500 13.5px var(--font-heading)">{{ m.label }}</span>
-            <span class="num" style="display:block; font-size:10px; margin-top:3px; opacity:.65">{{ m.meta }}</span>
+            <span class="num" style="display:block; font-size:11px; margin-top:3px; opacity:.65">{{ m.meta }}</span>
           </button>
         </sc-for>
       </div>
@@ -6556,7 +6604,7 @@ textarea.input { min-height: 90px; resize: vertical; }
 
     <sc-if value="{{ sheetHasIcon }}">
     <div style="margin-bottom:11.2px">
-      <label style="display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 50%, transparent); margin-bottom:5px">Icon</label>
+      <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">Icon</label>
       <div class="sc" style="display:flex; gap:5px; overflow-x:auto; padding-bottom:2px">
         <sc-for list="{{ iconOpts }}" as="i" hint-placeholder-count="10">
           <button sc-camel-on-click="{{ i.on }}" style="flex:none; width:36px; height:36px; display:grid; place-items:center; border-radius:var(--radius-md); cursor:pointer; background:{{ i.bg }}; border:1px solid {{ i.bd }}; color:{{ i.fg }}"><i class="{{ i.icon }}" style="font-size:17px"></i></button>
@@ -6569,7 +6617,7 @@ textarea.input { min-height: 90px; resize: vertical; }
     <div style="margin-bottom:11.2px; display:flex; flex-direction:column; gap:1px">
       <sc-for list="{{ sheetInfo }}" as="r" hint-placeholder-count="3">
         <div style="display:flex; align-items:baseline; gap:8px; padding:8px 11.2px; background:var(--color-neutral-900); border-radius:var(--radius-sm)">
-          <span style="font-size:11.5px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ r.k }}</span>
+          <span style="font-size:12px; color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ r.k }}</span>
           <span style="flex:1"></span>
           <span class="num" style="font-size:12.5px; text-align:right">{{ r.v }}</span>
         </div>
@@ -6578,7 +6626,7 @@ textarea.input { min-height: 90px; resize: vertical; }
     </sc-if>
 
     <sc-if value="{{ sheetWarn }}">
-    <p style="font-size:12px; margin:0 0 11.2px; color:var(--color-accent-300); text-wrap:pretty">{{ sheetWarn }}</p>
+    <p style="font-size:12.5px; margin:0 0 11.2px; color:var(--color-accent-300); text-wrap:pretty">{{ sheetWarn }}</p>
     </sc-if>
 
     <div style="display:flex; gap:5.6px">
@@ -6586,7 +6634,7 @@ textarea.input { min-height: 90px; resize: vertical; }
       <button sc-camel-on-click="{{ sheetDelete }}" class="btn btn-secondary" style="flex:1; height:44px"><i class="ph ph-trash" style="font-size:16px"></i>Delete</button>
       </sc-if>
       <sc-if value="{{ sheetHasConfirm }}" hint-placeholder-val="{{ true }}">
-      <button sc-camel-on-click="{{ sheetConfirm }}" class="btn btn-primary" style="flex:2; height:44px; font-size:15px">{{ sheetCta }}</button>
+      <button sc-camel-on-click="{{ sheetConfirm }}" class="btn btn-primary cta" style="flex:2; height:44px; font-size:15px">{{ sheetCta }}</button>
       </sc-if>
     </div>
   </div>
@@ -6597,50 +6645,50 @@ textarea.input { min-height: 90px; resize: vertical; }
 </div>
 
 <div id="print-root">
-  <h1>{{ repTitle }}</h1>
-  <p class="pmeta">{{ repPrintMeta }}</p>
+  <h1>{{ prt.repTitle }}</h1>
+  <p class="pmeta">{{ prt.repPrintMeta }}</p>
   <sc-raw-table class="psum">
     <sc-raw-tbody>
-      <sc-for list="{{ printKpis }}" as="k" hint-placeholder-count="6">
+      <sc-for list="{{ prt.printKpis }}" as="k" hint-placeholder-count="6">
         <sc-raw-tr><sc-raw-td class="k">{{ k.label }}</sc-raw-td><sc-raw-td class="v">{{ k.value }}</sc-raw-td><sc-raw-td class="psub">{{ k.sub }}</sc-raw-td></sc-raw-tr>
       </sc-for>
     </sc-raw-tbody>
   </sc-raw-table>
-  <sc-if value="{{ isStatement }}">
-  <p class="prec">{{ stRecPrint }}</p>
+  <sc-if value="{{ prt.isStatement }}">
+  <p class="prec">{{ prt.stRecPrint }}</p>
   <sc-raw-table class="stp">
-    <sc-raw-thead><sc-raw-tr><sc-raw-th>No.</sc-raw-th><sc-raw-th>Date</sc-raw-th><sc-raw-th>Ref</sc-raw-th><sc-raw-th>Description</sc-raw-th><sc-raw-th>Category</sc-raw-th><sc-raw-th>{{ stColAcct }}</sc-raw-th><sc-raw-th class="n">Debit</sc-raw-th><sc-raw-th class="n">Credit</sc-raw-th><sc-raw-th class="n">Balance</sc-raw-th></sc-raw-tr></sc-raw-thead>
+    <sc-raw-thead><sc-raw-tr><sc-raw-th>No.</sc-raw-th><sc-raw-th>Date</sc-raw-th><sc-raw-th>Ref</sc-raw-th><sc-raw-th>Description</sc-raw-th><sc-raw-th>Category</sc-raw-th><sc-raw-th>{{ prt.stColAcct }}</sc-raw-th><sc-raw-th class="n">Debit</sc-raw-th><sc-raw-th class="n">Credit</sc-raw-th><sc-raw-th class="n">Balance</sc-raw-th></sc-raw-tr></sc-raw-thead>
     <sc-raw-tbody>
-      <sc-raw-tr><sc-raw-td></sc-raw-td><sc-raw-td>{{ stOpenDate }}</sc-raw-td><sc-raw-td></sc-raw-td><sc-raw-td>Opening balance carried forward</sc-raw-td><sc-raw-td></sc-raw-td><sc-raw-td></sc-raw-td><sc-raw-td class="n"></sc-raw-td><sc-raw-td class="n"></sc-raw-td><sc-raw-td class="n">{{ stOpenPrint }}</sc-raw-td></sc-raw-tr>
-      <sc-for list="{{ stRows }}" as="r" hint-placeholder-count="4">
+      <sc-raw-tr><sc-raw-td></sc-raw-td><sc-raw-td>{{ prt.stOpenDate }}</sc-raw-td><sc-raw-td></sc-raw-td><sc-raw-td>Opening balance carried forward</sc-raw-td><sc-raw-td></sc-raw-td><sc-raw-td></sc-raw-td><sc-raw-td class="n"></sc-raw-td><sc-raw-td class="n"></sc-raw-td><sc-raw-td class="n">{{ prt.stOpenPrint }}</sc-raw-td></sc-raw-tr>
+      <sc-for list="{{ prt.stRows }}" as="r" hint-placeholder-count="4">
         <sc-raw-tr><sc-raw-td>{{ r.no }}</sc-raw-td><sc-raw-td>{{ r.dateStr }}</sc-raw-td><sc-raw-td>{{ r.ref }}</sc-raw-td><sc-raw-td>{{ r.desc }}</sc-raw-td><sc-raw-td>{{ r.cat }}</sc-raw-td><sc-raw-td>{{ r.acctCol }}</sc-raw-td><sc-raw-td class="n">{{ r.pDr }}</sc-raw-td><sc-raw-td class="n">{{ r.pCr }}</sc-raw-td><sc-raw-td class="n">{{ r.pBal }}</sc-raw-td></sc-raw-tr>
       </sc-for>
     </sc-raw-tbody>
-    <sc-raw-tfoot><sc-raw-tr><sc-raw-td></sc-raw-td><sc-raw-td>{{ stCloseDate }}</sc-raw-td><sc-raw-td></sc-raw-td><sc-raw-td>Closing balance</sc-raw-td><sc-raw-td></sc-raw-td><sc-raw-td></sc-raw-td><sc-raw-td class="n">{{ stDrPrint }}</sc-raw-td><sc-raw-td class="n">{{ stCrPrint }}</sc-raw-td><sc-raw-td class="n">{{ stClosePrint }}</sc-raw-td></sc-raw-tr></sc-raw-tfoot>
+    <sc-raw-tfoot><sc-raw-tr><sc-raw-td></sc-raw-td><sc-raw-td>{{ prt.stCloseDate }}</sc-raw-td><sc-raw-td></sc-raw-td><sc-raw-td>Closing balance</sc-raw-td><sc-raw-td></sc-raw-td><sc-raw-td></sc-raw-td><sc-raw-td class="n">{{ prt.stDrPrint }}</sc-raw-td><sc-raw-td class="n">{{ prt.stCrPrint }}</sc-raw-td><sc-raw-td class="n">{{ prt.stClosePrint }}</sc-raw-td></sc-raw-tr></sc-raw-tfoot>
   </sc-raw-table>
   </sc-if>
 
-  <sc-if value="{{ isTrace }}">
+  <sc-if value="{{ prt.isTrace }}">
   <sc-raw-table>
     <sc-raw-thead><sc-raw-tr><sc-raw-th>Where it went</sc-raw-th><sc-raw-th class="n">Share</sc-raw-th><sc-raw-th class="n">Amount</sc-raw-th></sc-raw-tr></sc-raw-thead>
     <sc-raw-tbody>
-      <sc-for list="{{ traceRows }}" as="r" hint-placeholder-count="4">
+      <sc-for list="{{ prt.traceRows }}" as="r" hint-placeholder-count="4">
         <sc-raw-tr><sc-raw-td>{{ r.printLabel }}<br><span class="psub">{{ r.pMeta }}</span></sc-raw-td><sc-raw-td class="n">{{ r.pct }}</sc-raw-td><sc-raw-td class="n">{{ r.pAmt }}</sc-raw-td></sc-raw-tr>
       </sc-for>
     </sc-raw-tbody>
-    <sc-raw-tfoot><sc-raw-tr><sc-raw-td>Total traced</sc-raw-td><sc-raw-td class="n"></sc-raw-td><sc-raw-td class="n">{{ tracePrintTotal }}</sc-raw-td></sc-raw-tr></sc-raw-tfoot>
+    <sc-raw-tfoot><sc-raw-tr><sc-raw-td>Total traced</sc-raw-td><sc-raw-td class="n"></sc-raw-td><sc-raw-td class="n">{{ prt.tracePrintTotal }}</sc-raw-td></sc-raw-tr></sc-raw-tfoot>
   </sc-raw-table>
   </sc-if>
 
-  <sc-if value="{{ printGeneric }}" hint-placeholder-val="{{ true }}">
+  <sc-if value="{{ prt.printGeneric }}" hint-placeholder-val="{{ prt.true }}">
   <sc-raw-table>
-    <sc-raw-thead><sc-raw-tr><sc-raw-th>{{ repColA }}</sc-raw-th><sc-raw-th class="n">Share</sc-raw-th><sc-raw-th class="n">{{ repColB }}</sc-raw-th></sc-raw-tr></sc-raw-thead>
+    <sc-raw-thead><sc-raw-tr><sc-raw-th>{{ prt.repColA }}</sc-raw-th><sc-raw-th class="n">Share</sc-raw-th><sc-raw-th class="n">{{ prt.repColB }}</sc-raw-th></sc-raw-tr></sc-raw-thead>
     <sc-raw-tbody>
-      <sc-for list="{{ repRows }}" as="r" hint-placeholder-count="3">
+      <sc-for list="{{ prt.repRows }}" as="r" hint-placeholder-count="3">
         <sc-raw-tr><sc-raw-td>{{ r.label }}<br><span class="psub">{{ r.meta }}</span></sc-raw-td><sc-raw-td class="n">{{ r.pct }}</sc-raw-td><sc-raw-td class="n">{{ r.a }}</sc-raw-td></sc-raw-tr>
       </sc-for>
     </sc-raw-tbody>
-    <sc-raw-tfoot><sc-raw-tr><sc-raw-td>{{ repTotalLabel }}</sc-raw-td><sc-raw-td class="n"></sc-raw-td><sc-raw-td class="n">{{ repTotal }}</sc-raw-td></sc-raw-tr></sc-raw-tfoot>
+    <sc-raw-tfoot><sc-raw-tr><sc-raw-td>{{ prt.repTotalLabel }}</sc-raw-td><sc-raw-td class="n"></sc-raw-td><sc-raw-td class="n">{{ prt.repTotal }}</sc-raw-td></sc-raw-tr></sc-raw-tfoot>
   </sc-raw-table>
   </sc-if>
 </div>
@@ -6930,7 +6978,29 @@ class Component extends DCLogic {
 
   put(db, extra) {
     try { localStorage.setItem('ledger.v1', JSON.stringify(db)); } catch (e) { /* storage full or blocked */ }
-    this.setState(Object.assign({ db }, extra || {}));
+    const undo = extra && extra.toast ? { prev: this.state.db, db, toast: extra.toast } : null;
+    this.setState(Object.assign({ db, undo }, extra || {}));
+  }
+
+  /* a second tap on the same button within a moment is ignored */
+  twice() { const n = Date.now(), t = n - (this._tap || 0) < 700; if (!t) this._tap = n; return t; }
+
+  undoLast() {
+    const u = this.state.undo;
+    if (!u) return;
+    if (u.db !== this.state.db) { this.setState({ undo: null, toast: 'Something changed since, so this can’t be undone.' }); return; }
+    const p = u.prev.prefs || {};
+    this.applyTheme(p.accent); this.applyZoom(p.zoom);
+    this.put(u.prev, { toast: '' });
+    this.setState({ toast: 'Undone.' });
+  }
+
+  /* messages leave by themselves, later when there is something to undo */
+  componentDidUpdate() {
+    const t = this.state.toast;
+    if (t === this._said && this.state.undo === this._saidU) return;
+    this._said = t; this._saidU = this.state.undo; clearTimeout(this._quiet);
+    if (t) this._quiet = setTimeout(() => this.setState({ toast: '' }), this.state.undo && this.state.undo.toast === t ? 8000 : 4500);
   }
 
   clone(db) { return JSON.parse(JSON.stringify(db)); }
@@ -7047,24 +7117,32 @@ class Component extends DCLogic {
     this.put(db, { toast: 'Sample data loaded — ' + T.length + ' entries across three months, one instalment plan and three budgets.', screen: 'home' });
   }
 
+  /* the PDF always carries the real figures, even while the screen hides them */
   renderVals() {
+    const v = this.vals(false);
+    return Object.assign({}, v, { prt: this.state.hide ? this.vals(true) : v });
+  }
+
+  vals(raw) {
     const st = this.state;
+    const hide = st.hide && !raw;
     const db = st.db;
     const screen = st.screen || 'home';
     const S = db.currency || this.props.currencySymbol || 'E£';
     const acc = 'var(--color-accent-300)';
-    const dim = 'color-mix(in srgb, var(--color-text) 45%, transparent)';
+    const dim = 'color-mix(in srgb, var(--color-text) 62%, transparent)';
     const onc = 'var(--color-accent)';
-    const off = 'color-mix(in srgb, var(--color-text) 48%, transparent)';
+    const off = 'color-mix(in srgb, var(--color-text) 62%, transparent)';
     const ink = 'var(--color-text)';
     const soft = 'color-mix(in srgb, var(--color-text) 70%, transparent)';
 
     const prefs = db.prefs || {};
     const decN = prefs.decimals ? 2 : 0;
-    const f0 = v => Math.abs(Number(v) || 0).toLocaleString('en-US', { minimumFractionDigits: decN, maximumFractionDigits: decN });
+    const f0r = v => Math.abs(Number(v) || 0).toLocaleString('en-US', { minimumFractionDigits: decN, maximumFractionDigits: decN });
+    const f0 = v => hide ? '•••••' : f0r(v);
     const M = v => S + ' ' + f0(v);
     const SG = v => (v >= 0 ? '+' : '−') + S + ' ' + f0(v);
-    const mask = s => st.hide ? '•••••' : s;
+    const mask = s => hide ? '•••••' : s;
     const chip = a => a
       ? { bg: 'color-mix(in srgb, var(--color-accent) 16%, transparent)', bd: 'var(--color-accent)', fg: 'var(--color-accent-200)' }
       : { bg: 'transparent', bd: 'var(--color-divider)', fg: 'color-mix(in srgb, var(--color-text) 68%, transparent)' };
@@ -7128,7 +7206,7 @@ class Component extends DCLogic {
       const sum = items.reduce((n, t) => n + signed(t), 0);
       return {
         label: dayLabel(d),
-        total: SG(sum), color: sum >= 0 ? acc : 'color-mix(in srgb, var(--color-text) 55%, transparent)',
+        total: SG(sum), color: sum >= 0 ? acc : 'color-mix(in srgb, var(--color-text) 62%, transparent)',
         items: items.map(t => ({
           title: txTitle(t), route: txRoute(t), cat: txCat(t), icon: txIcon(t),
           amt: t.flow === 'move' ? M(t.amount) : SG(signed(t)),
@@ -7158,6 +7236,7 @@ class Component extends DCLogic {
     const recLogged = r => db.tx.some(t => t.recId === r.id && (t.date || '').slice(0, 7) === st.month);
     const logRec = r => () => {
       if (recLogged(r)) { this.setState({ toast: '“' + r.name + '” is already logged for ' + monthLabel + '.' }); return; }
+      if (this.twice()) return;
       const d = this.clone(db);
       const t = { id: this.uid(), recId: r.id, flow: r.flow, amount: Number(r.amount) || 0, date: recDate(r), note: r.note || '' };
       if (r.flow === 'out') { t.fromId = r.acctId; t.toName = r.name; t.catId = r.catId; t.subId = r.subId; }
@@ -7183,7 +7262,7 @@ class Component extends DCLogic {
         amt: M(sp), limStr: lim ? 'of ' + f0(lim) : '',
         w: Math.min(p, 100).toFixed(1) + '%', tone: barTone(p),
         left: lim ? (sp > lim ? 'Over by ' + f0(sp - lim) : f0(lim - sp) + ' left to spend') : 'No limit — tap to set one',
-        leftColor: p > 100 ? 'var(--color-accent-200)' : 'color-mix(in srgb, var(--color-text) 48%, transparent)',
+        leftColor: p > 100 ? 'var(--color-accent-200)' : 'color-mix(in srgb, var(--color-text) 62%, transparent)',
         on: () => this.setState({ sheet: 'budget', sheetId: c.id, sheetNum: lim ? String(lim) : '' })
       };
     }).sort((a, b) => (b.limit ? 1 : 0) - (a.limit ? 1 : 0) || b.p - a.p || b.spent - a.spent);
@@ -7246,6 +7325,7 @@ class Component extends DCLogic {
 
     const logPlan = i => () => {
       if (i.done) { this.setState({ toast: '“' + i.p.name + '” is already paid off.' }); return; }
+      if (this.twice()) return;
       const d = this.clone(db);
       const c = planCat();
       const amount = Math.round(Math.min(i.monthly, i.remain) * 100) / 100;
@@ -7583,7 +7663,7 @@ class Component extends DCLogic {
         { label: 'Largest single debit', value: biggest ? M(biggest.dr) : '—', sub: biggest ? biggest.desc + ' · ' + biggest.dateStr : 'nothing paid out', color: dim },
         { label: 'Heaviest day', value: busiest ? M(busiest[1]) : '—', sub: busiest ? niceDate(busiest[0]) : 'no spending', color: dim }
       ];
-      repKpis = st.hide
+      repKpis = hide
         ? stKpisRaw.map(k => Object.assign({}, k, {
             value: mask(k.value),
             sub: k.label === 'Closing balance' ? (move >= 0 ? '▲ ' : '▼ ') + '••••• over the period' : k.sub
@@ -7694,7 +7774,7 @@ class Component extends DCLogic {
       hIn: (r.i > 0 ? Math.max(r.i / trendMax * 100, 2) : 0).toFixed(1) + '%',
       hOut: (r.o > 0 ? Math.max(r.o / trendMax * 100, 2) : 0).toFixed(1) + '%',
       net: SG(r.i - r.o), on: () => this.setState({ month: r.k }),
-      fg: r.k === st.month ? 'var(--color-accent-200)' : 'color-mix(in srgb, var(--color-text) 45%, transparent)',
+      fg: r.k === st.month ? 'var(--color-accent-200)' : 'color-mix(in srgb, var(--color-text) 62%, transparent)',
       ring: r.k === st.month ? 'inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 45%, transparent)' : 'none'
     }));
 
@@ -8119,15 +8199,17 @@ class Component extends DCLogic {
 
     return {
       navTabs: NAVS.map(t => ({ label: t.label, icon: t.icon, ...chip(screen === t.k), on: nav[t.k] })),
+      tabHide: screen === 'add' ? ' away' : '',
+      inkX: Math.max(BOTTOM.findIndex(t => t.k === screen || (t.k === 'more' && MORE_KEYS.indexOf(screen) >= 0)), 0) * 100 + '%',
       tabBar: BOTTOM.map(t => {
         const at = screen === t.k || (t.k === 'more' && MORE_KEYS.indexOf(screen) >= 0);
         const isAdd = t.k === 'add';
         return {
           label: t.label, icon: t.icon, on: nav[t.k],
-          fg: isAdd ? 'var(--color-bg)' : (at ? 'var(--color-accent)' : 'color-mix(in srgb, var(--color-text) 54%, transparent)'),
-          lfg: at ? 'var(--color-accent)' : 'color-mix(in srgb, var(--color-text) 54%, transparent)',
+          fg: isAdd ? 'var(--color-bg)' : (at ? 'var(--color-accent)' : 'color-mix(in srgb, var(--color-text) 62%, transparent)'),
+          lfg: at ? 'var(--color-accent)' : 'color-mix(in srgb, var(--color-text) 62%, transparent)',
           bg: isAdd ? 'var(--color-accent)' : 'transparent',
-          ind: at && !isAdd ? 'var(--color-accent)' : 'transparent',
+          cls: 'tb' + (at ? ' on' : ''),
           box: isAdd ? '38px' : '26px', size: isAdd ? '20px' : '21px'
         };
       }),
@@ -8147,7 +8229,7 @@ class Component extends DCLogic {
         on: () => { const d = this.clone(db); d.prefs = Object.assign({}, d.prefs, { accent: a.k }); this.applyTheme(a.k); this.put(d); }
       })),
       decIcon: prefs.decimals ? 'ph ph-check-square' : 'ph ph-square',
-      decFg: prefs.decimals ? 'var(--color-accent)' : 'color-mix(in srgb, var(--color-text) 55%, transparent)',
+      decFg: prefs.decimals ? 'var(--color-accent)' : 'color-mix(in srgb, var(--color-text) 62%, transparent)',
       toggleDecimals: () => { const d = this.clone(db); d.prefs = Object.assign({}, d.prefs, { decimals: !prefs.decimals }); this.put(d); },
       glowShadow: (this.props.glow ?? true) ? '0 0 34px color-mix(in srgb, var(--color-accent) 36%, transparent)' : 'none',
       sym: S, go: nav,
@@ -8208,6 +8290,7 @@ class Component extends DCLogic {
 
       // home
       monthLabel, prevMonth: shiftMonth(-1), nextMonth: shiftMonth(1),
+      hideOn: String(!!st.hide),
       eyeIcon: st.hide ? 'ph ph-eye-slash' : 'ph ph-eye',
       openSay: () => window.LedgerSay && window.LedgerSay.open(),
       toggleHide: () => this.setState(s => ({ hide: !s.hide })),
@@ -8249,7 +8332,7 @@ class Component extends DCLogic {
         label: o.label, icon: o.icon,
         edge: i === 0 ? '0' : '1px solid var(--color-divider)',
         fg: st.flow === o.k ? onc : ink,
-        ring: st.flow === o.k ? 'inset 0 0 0 1px var(--color-accent)' : 'none',
+        ring: st.flow === o.k ? 'inset 0 0 0 60px color-mix(in srgb, var(--color-accent) 18%, transparent)' : 'none',
         on: () => this.setState({ flow: o.k, catId: '', subId: '' })
       })),
       amtStr, amtColor: st.amount === '' ? dim : ink,
@@ -8276,7 +8359,7 @@ class Component extends DCLogic {
       date: st.date, setDate: e => this.setState({ date: e.target.value }),
       note: st.note, setNote: e => this.setState({ note: e.target.value }),
       pad: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].map(k => ({
-        label: k, isDel: k === 'del', isNum: k !== 'del', on: this.press(k)
+        label: k, say: k === 'del' ? 'Delete last digit' : (k === '.' ? 'Decimal point' : k), isDel: k === 'del', isNum: k !== 'del', on: this.press(k)
       })),
       saveLabel: st.flow === 'in' ? 'Save income' : (st.flow === 'move' ? 'Save transfer' : 'Save expense'),
       save: () => {
@@ -8284,6 +8367,7 @@ class Component extends DCLogic {
         if (!amount) { this.setState({ toast: 'Enter an amount first.' }); return; }
         if (!db.accounts.length) { this.setState({ toast: 'Add an account first, in Setup.' }); return; }
         if (st.flow === 'move' && fromId === toId) { this.setState({ toast: 'Pick two different accounts.' }); return; }
+        if (this.twice()) return;
         const d = this.clone(db);
         const t = { id: this.uid(), flow: st.flow, amount, date: st.date, note: st.note.trim() };
         if (st.flow === 'out') {
@@ -8324,7 +8408,7 @@ class Component extends DCLogic {
       catSides: ['Expense', 'Income'].map((l, i) => ({
         label: l, edge: i === 0 ? '0' : '1px solid var(--color-divider)',
         fg: st.catSide === l ? onc : ink,
-        ring: st.catSide === l ? 'inset 0 0 0 1px var(--color-accent)' : 'none',
+        ring: st.catSide === l ? 'inset 0 0 0 60px color-mix(in srgb, var(--color-accent) 18%, transparent)' : 'none',
         on: () => this.setState({ catSide: l, openCat: '' })
       })),
       catTree, catCount: side.length,
@@ -8383,7 +8467,7 @@ class Component extends DCLogic {
       stEmptyNote: stAllRows.length === 0
         ? 'No movement on ' + (stIsAll ? 'any account' : stAcctObj.name) + ' in ' + periodLabel + '. Pick another period, or log an entry.'
         : 'No line matches that filter — ' + stAllRows.length + ' were hidden.',
-      stBalNote: st.hide
+      stBalNote: hide
         ? 'Amounts are hidden — tap the eye in the header to show them again.'
         : 'Opening ' + nSG(stOpen) + '  +  credits ' + f0(stCrSum) + '  −  debits ' + f0(stDrSum) + '  =  closing ' + nSG(stClose),
       stShownNote: (stFiltered ? 'showing ' + stRows.length + ' of ' + stAllRows.length + ' lines' : stAllRows.length + (stAllRows.length === 1 ? ' line' : ' lines') + ' · ' + periodLabel) + ' · amounts in ' + S,
@@ -8590,7 +8674,7 @@ class Component extends DCLogic {
       repeatOn: st.repeat,
       toggleRepeat: () => this.setState(s => ({ repeat: !s.repeat })),
       repeatIcon: st.repeat ? 'ph ph-check-square' : 'ph ph-square',
-      repeatFg: st.repeat ? onc : 'color-mix(in srgb, var(--color-text) 55%, transparent)',
+      repeatFg: st.repeat ? onc : 'color-mix(in srgb, var(--color-text) 62%, transparent)',
       repeatRing: st.repeat ? 'inset 0 0 0 1px var(--color-accent)' : 'none',
       hasDue: recDue.length > 0 && st.month !== nowKey,
       dueRows: recDue.slice(0, 4).map(r => ({
@@ -8606,7 +8690,7 @@ class Component extends DCLogic {
           sub: 'Day ' + (r.day || 1) + ' · ' + (acctById(r.acctId) || { name: '—' }).name + ' · ' + (catById(r.catId) || { name: 'Uncategorised' }).name,
           amt: (r.flow === 'in' ? '+' : '') + M(r.amount),
           status: done ? 'Logged ' + recDayLabel(r) : 'Due ' + recDayLabel(r),
-          statusColor: done ? 'color-mix(in srgb, var(--color-text) 45%, transparent)' : 'var(--color-accent-200)',
+          statusColor: done ? 'color-mix(in srgb, var(--color-text) 62%, transparent)' : 'var(--color-accent-200)',
           done, notDone: !done, log: logRec(r),
           on: () => this.setState({ sheet: 'bill', sheetId: r.id })
         };
@@ -8630,7 +8714,7 @@ class Component extends DCLogic {
 
       // settings
       curInput: db.currency || S,
-      curSample: M(1234),
+      curSample: S + ' ' + f0r(1234),
       setCurrency: e => { const d = this.clone(db); d.currency = e.target.value; this.put(d); },
       structRows: [
         { label: 'Accounts & wallets', value: db.accounts.length + '', icon: 'ph ph-bank', on: nav.accounts },
@@ -8706,7 +8790,7 @@ class Component extends DCLogic {
       closeSheet: () => this.setState({ sheet: null }),
       sheetConfirm: saveSheet, sheetDelete: deleteSheet,
 
-      toast: st.toast, clearToast: () => this.setState({ toast: '' })
+      toast: st.toast, canUndo: !!(st.toast && st.undo && st.undo.toast === st.toast), undoLast: () => this.undoLast(), clearToast: () => this.setState({ toast: '' })
     };
   }
 }

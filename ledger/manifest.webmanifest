@@ -25,5 +25,46 @@
    "type": "image/png",
    "purpose": "maskable"
   }
+ ],
+ "categories": [
+  "finance",
+  "productivity"
+ ],
+ "screenshots": [
+  {
+   "src": "pics/home.webp",
+   "sizes": "585x1200",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "The month at a glance"
+  },
+  {
+   "src": "pics/ahead.webp",
+   "sizes": "585x1200",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "What you can still spend"
+  },
+  {
+   "src": "pics/ledger.webp",
+   "sizes": "585x1200",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "Every day, every entry"
+  },
+  {
+   "src": "pics/report.webp",
+   "sizes": "585x1200",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "A statement that adds up"
+  },
+  {
+   "src": "pics/credit.webp",
+   "sizes": "585x1200",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "Cards and instalments"
+  }
  ]
 }
