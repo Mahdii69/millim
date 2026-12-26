@@ -5334,6 +5334,8 @@ textarea.input { min-height: 90px; resize: vertical; }
     </sc-for>
   </div>
 
+  <div id="lg-ahead"></div>
+
   <div style="padding:22px 16px 0">
     <div style="display:flex; align-items:baseline; gap:8px">
       <h6 style="margin:0; color:color-mix(in srgb, var(--color-text) 60%, transparent)">In and out, six months</h6>
@@ -5659,7 +5661,8 @@ textarea.input { min-height: 90px; resize: vertical; }
   </div>
   </sc-if>
 
-  <div style="padding:0 16.8px">
+  <div id="lg-cal"></div>
+  <div id="lg-days" style="padding:0 16.8px">
     <sc-for list="{{ txDays }}" as="g" hint-placeholder-count="3">
       <div style="margin-bottom:16.8px">
         <div style="display:flex; align-items:baseline; gap:8px; padding-bottom:5.6px">
@@ -8589,7 +8592,7 @@ class Component extends DCLogic {
       repeatIcon: st.repeat ? 'ph ph-check-square' : 'ph ph-square',
       repeatFg: st.repeat ? onc : 'color-mix(in srgb, var(--color-text) 55%, transparent)',
       repeatRing: st.repeat ? 'inset 0 0 0 1px var(--color-accent)' : 'none',
-      hasDue: recDue.length > 0,
+      hasDue: recDue.length > 0 && st.month !== nowKey,
       dueRows: recDue.slice(0, 4).map(r => ({
         name: r.name, icon: (catById(r.catId) || {}).icon || 'ph ph-repeat',
         amt: (r.flow === 'in' ? '+' : '') + M(r.amount), when: 'due ' + recDayLabel(r),
