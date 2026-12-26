@@ -5262,10 +5262,20 @@ textarea.input { min-height: 90px; resize: vertical; }
   .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .key { height: 46px; display: grid; place-items: center; background: var(--color-surface); border: 0; border-radius: var(--radius-md); color: var(--color-text); font: 500 21px var(--font-heading); cursor: pointer; user-select: none; -webkit-user-select: none; }
   #app-root .key:active { transform: scale(.94); background: color-mix(in srgb, var(--color-accent) 26%, var(--color-surface)); transition-duration: .04s; }
-  @media (max-height: 720px) { .key { height: 40px; } }
   main:has(.add1) { padding-bottom: 0 !important; } .add1 + div { display: none; }
   /* with a text field open the phone's keyboard needs the room */
-  .add1:has(input.fld:not([type="date"]):focus) .pad { display: none; }
+  .typing .pad { display: none; }
+  html:has(.add1) { scroll-padding-bottom: 350px; } html.typing:has(.add1) { scroll-padding-bottom: 140px; }
+  .short .key { height: 38px; } .short .dock .amt { font-size: 32px !important; }
+  .low .dock { position: static; }
+  /* on this screen messages show at the top, clear of the pad and Save */
+  body:has(.add1) .msg, body:has(.add1) #lgt { top: calc(68px + env(safe-area-inset-top)); bottom: auto !important; }
+  .tight header > div { gap: 5px !important; padding-inline: 8px !important; }
+  .tight header > div > div button { padding-inline: 0 !important; min-width: 0 !important; font-size: 12.5px !important; }
+  .tight header > div > div button[aria-label] { width: 24px !important; }
+  .tight header > div > button[aria-label] { width: 33px !important; }
+  .tiny header > div > button:first-child { display: none !important; } .tiny header > div { gap: 3px !important; }
+  .tight [style*="minmax(3"], .tight [style*="minmax(2"] { grid-template-columns: minmax(0, 1fr) !important; }
   .away { transform: translateY(100%); visibility: hidden; }
   nav.narrow-only { transition: transform .28s var(--eo), visibility .28s; }
   .ink { position: absolute; top: -1px; left: 0; width: 20%; height: 2px; pointer-events: none; transition: transform .34s var(--eo); }
@@ -5581,12 +5591,6 @@ textarea.input { min-height: 90px; resize: vertical; }
     </div>
   </div>
 
-  <div style="text-align:center; padding:19.6px 16.8px 0">
-    <div class="num" style="display:flex; align-items:baseline; justify-content:center; gap:7px">
-      <span style="font:500 19px var(--font-heading); color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ sym }}</span>
-      <span style="font:500 46px/1 var(--font-heading); letter-spacing:-.035em; color:{{ amtColor }}">{{ amtStr }}</span>
-    </div>
-  </div>
 
   <div style="padding:16.8px 16.8px 0; display:flex; flex-direction:column; gap:11.2px">
     <div>
@@ -5669,6 +5673,10 @@ textarea.input { min-height: 90px; resize: vertical; }
   <div style="flex:1; min-height:14px"></div>
 
   <div class="dock">
+    <div class="num" style="display:flex; align-items:baseline; justify-content:center; gap:7px; margin-bottom:8px" aria-live="polite">
+      <span style="font:500 18px var(--font-heading); color:color-mix(in srgb, var(--color-text) 62%, transparent)">{{ sym }}</span>
+      <span class="amt" style="font:500 40px/1 var(--font-heading); letter-spacing:-.035em; color:{{ amtColor }}">{{ amtStr }}</span>
+    </div>
     <div class="pad">
       <sc-for list="{{ pad }}" as="k" hint-placeholder-count="12">
         <button sc-camel-on-click="{{ k.on }}" class="key" aria-label="{{ k.say }}" style-hover="background:#232c3c" style-active="background:color-mix(in srgb, var(--color-accent) 22%, transparent)">
@@ -6474,7 +6482,7 @@ textarea.input { min-height: 90px; resize: vertical; }
 </nav>
 
 <sc-if value="{{ toast }}">
-<div style="position:fixed; left:16px; right:16px; bottom:calc(72px + env(safe-area-inset-bottom)); max-width:520px; margin:0 auto; z-index:70; display:flex; align-items:center; gap:9px; padding:5px 11.2px; border-radius:var(--radius-md); background:var(--color-accent-900); box-shadow:var(--shadow-md); animation:toastIn .26s var(--eo) both" role="status">
+<div class="msg" style="position:fixed; left:16px; right:16px; bottom:calc(72px + env(safe-area-inset-bottom)); max-width:520px; margin:0 auto; z-index:70; display:flex; align-items:center; gap:9px; padding:5px 11.2px; border-radius:var(--radius-md); background:var(--color-accent-900); box-shadow:var(--shadow-md); animation:toastIn .26s var(--eo) both" role="status">
   <i class="ph ph-check-circle" style="font-size:19px; color:var(--color-accent-300); flex:none"></i>
   <span style="flex:1; font-size:12.5px; line-height:1.4; text-wrap:pretty">{{ toast }}</span>
   <sc-if value="{{ canUndo }}"><button sc-camel-on-click="{{ undoLast }}" style="min-height:44px; padding:0 8px; background:transparent; border:0; font:500 14px var(--font-body); color:var(--color-accent-200); cursor:pointer; flex:none">Undo</button></sc-if>
@@ -6510,14 +6518,14 @@ textarea.input { min-height: 90px; resize: vertical; }
     <sc-if value="{{ sheetHasNum }}">
     <div style="margin-bottom:11.2px">
       <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">{{ sheetNumLabel }}</label>
-      <input class="fld num" value="{{ sheetNum }}" sc-camel-on-change="{{ setSheetNum }}" inputmode="decimal" placeholder="0">
+      <input class="fld num" value="{{ see.sheetNum }}" sc-camel-on-focus="{{ peek.sheetNum }}" sc-camel-on-blur="{{ unpeek }}" sc-camel-on-change="{{ setSheetNum }}" inputmode="decimal" placeholder="0">
     </div>
     </sc-if>
 
     <sc-if value="{{ sheetHasLimit }}">
     <div style="margin-bottom:11.2px">
       <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">{{ sheetLimitLabel }}</label>
-      <input class="fld num" value="{{ sheetLimit }}" sc-camel-on-change="{{ setSheetLimit }}" inputmode="decimal" placeholder="0">
+      <input class="fld num" value="{{ see.sheetLimit }}" sc-camel-on-focus="{{ peek.sheetLimit }}" sc-camel-on-blur="{{ unpeek }}" sc-camel-on-change="{{ setSheetLimit }}" inputmode="decimal" placeholder="0">
       <p style="font-size:12px; margin:6px 0 0; color:color-mix(in srgb, var(--color-text) 62%, transparent); text-wrap:pretty">Ledger shows how much of the limit is used and what is left to spend.</p>
     </div>
     </sc-if>
@@ -6546,11 +6554,11 @@ textarea.input { min-height: 90px; resize: vertical; }
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px">
         <div>
           <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">Total amount</label>
-          <input class="fld num" value="{{ sheetNum }}" sc-camel-on-change="{{ setSheetNum }}" inputmode="decimal" placeholder="0">
+          <input class="fld num" value="{{ see.sheetNum }}" sc-camel-on-focus="{{ peek.sheetNum }}" sc-camel-on-blur="{{ unpeek }}" sc-camel-on-change="{{ setSheetNum }}" inputmode="decimal" placeholder="0">
         </div>
         <div>
           <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">Paid upfront</label>
-          <input class="fld num" value="{{ pDown }}" sc-camel-on-change="{{ setPDown }}" inputmode="decimal" placeholder="0">
+          <input class="fld num" value="{{ see.pDown }}" sc-camel-on-focus="{{ peek.pDown }}" sc-camel-on-blur="{{ unpeek }}" sc-camel-on-change="{{ setPDown }}" inputmode="decimal" placeholder="0">
         </div>
       </div>
       <div>
@@ -6565,7 +6573,7 @@ textarea.input { min-height: 90px; resize: vertical; }
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px">
         <div>
           <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">Monthly payment</label>
-          <input class="fld num" value="{{ pMonthly }}" sc-camel-on-change="{{ setPMonthly }}" inputmode="decimal" placeholder="{{ planMonthlyPlaceholder }}">
+          <input class="fld num" value="{{ see.pMonthly }}" sc-camel-on-focus="{{ peek.pMonthly }}" sc-camel-on-blur="{{ unpeek }}" sc-camel-on-change="{{ setPMonthly }}" inputmode="decimal" placeholder="{{ planMonthlyPlaceholder }}">
         </div>
         <div>
           <label style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 62%, transparent); margin-bottom:5px">First payment due</label>
@@ -6754,6 +6762,20 @@ class Component extends DCLogic {
   applyZoom(z) {
     const v = Number(z) || 1;
     try { document.documentElement.style.zoom = v === 1 ? '' : String(v); } catch (e) { /* older engine */ }
+    this._zoom = v; this.fit();
+  }
+
+  /* room left after the display size chosen in Setup, which media queries can't see */
+  fit() {
+    const z = this._zoom || 1, w = window.innerWidth / z, h = window.innerHeight / z, c = document.documentElement.classList;
+    c.toggle('tight', w < 330); c.toggle('tiny', w < 280); c.toggle('short', h < 640); c.toggle('low', h < 500);
+  }
+
+  /* while a text field is open the phone's keyboard needs the pad's room; the pad returns only after the tap that left the field has landed */
+  watchFields() {
+    const c = document.documentElement.classList, on = e => e && e.matches && e.matches('.add1 input.fld:not([type="date"])');
+    document.addEventListener('focusin', e => { if (on(e.target)) c.add('typing'); });
+    document.addEventListener('focusout', () => { clearTimeout(this._pad); this._pad = setTimeout(() => { if (!on(document.activeElement)) c.remove('typing'); }, 450); });
   }
 
   componentDidMount() {
@@ -6761,6 +6783,8 @@ class Component extends DCLogic {
     const p = (this.state.db || {}).prefs || {};
     this.applyTheme(p.accent);
     this.applyZoom(p.zoom);
+    this.guardTaps(); this.watchFields();
+    window.addEventListener('resize', () => this.fit());
   }
 
   MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -6978,12 +7002,20 @@ class Component extends DCLogic {
 
   put(db, extra) {
     try { localStorage.setItem('ledger.v1', JSON.stringify(db)); } catch (e) { /* storage full or blocked */ }
+    if (extra && ('toast' in extra || 'sheet' in extra)) this._saved = performance.now();
     const undo = extra && extra.toast ? { prev: this.state.db, db, toast: extra.toast } : null;
     this.setState(Object.assign({ db, undo }, extra || {}));
   }
 
-  /* a second tap on the same button within a moment is ignored */
-  twice() { const n = Date.now(), t = n - (this._tap || 0) < 700; if (!t) this._tap = n; return t; }
+  /* right after a save, a second tap in the same spot is the end of a double tap: it must not save again or press what appeared underneath */
+  guardTaps() {
+    let x = 0, y = 0;
+    window.addEventListener('click', e => {
+      const near = Math.abs(e.clientX - x) < 28 && Math.abs(e.clientY - y) < 28;
+      if (this._saved && performance.now() - this._saved < 700 && near) { e.preventDefault(); e.stopPropagation(); return; }
+      x = e.clientX; y = e.clientY;
+    }, true);
+  }
 
   undoLast() {
     const u = this.state.undo;
@@ -7000,6 +7032,7 @@ class Component extends DCLogic {
     const t = this.state.toast;
     if (t === this._said && this.state.undo === this._saidU) return;
     this._said = t; this._saidU = this.state.undo; clearTimeout(this._quiet);
+    if (t) { const l = document.getElementById('lgt'); if (l) l.classList.remove('on'); }
     if (t) this._quiet = setTimeout(() => this.setState({ toast: '' }), this.state.undo && this.state.undo.toast === t ? 8000 : 4500);
   }
 
@@ -7236,8 +7269,7 @@ class Component extends DCLogic {
     const recLogged = r => db.tx.some(t => t.recId === r.id && (t.date || '').slice(0, 7) === st.month);
     const logRec = r => () => {
       if (recLogged(r)) { this.setState({ toast: '“' + r.name + '” is already logged for ' + monthLabel + '.' }); return; }
-      if (this.twice()) return;
-      const d = this.clone(db);
+            const d = this.clone(db);
       const t = { id: this.uid(), recId: r.id, flow: r.flow, amount: Number(r.amount) || 0, date: recDate(r), note: r.note || '' };
       if (r.flow === 'out') { t.fromId = r.acctId; t.toName = r.name; t.catId = r.catId; t.subId = r.subId; }
       else { t.toId = r.acctId; t.fromName = r.name; t.catId = r.catId; t.subId = r.subId; }
@@ -7325,8 +7357,7 @@ class Component extends DCLogic {
 
     const logPlan = i => () => {
       if (i.done) { this.setState({ toast: '“' + i.p.name + '” is already paid off.' }); return; }
-      if (this.twice()) return;
-      const d = this.clone(db);
+            const d = this.clone(db);
       const c = planCat();
       const amount = Math.round(Math.min(i.monthly, i.remain) * 100) / 100;
       d.tx.unshift({
@@ -8293,7 +8324,7 @@ class Component extends DCLogic {
       hideOn: String(!!st.hide),
       eyeIcon: st.hide ? 'ph ph-eye-slash' : 'ph ph-eye',
       openSay: () => window.LedgerSay && window.LedgerSay.open(),
-      toggleHide: () => this.setState(s => ({ hide: !s.hide })),
+      toggleHide: () => this.setState(s => ({ hide: !s.hide, toast: '' })),
       netStr: mask(SG(net)), netColor: net >= 0 ? ink : soft,
       inStr: mask(M(inSum)), outStr: mask(M(outSum)),
       txCountLabel: monthTx.length ? (monthTx.length + (monthTx.length === 1 ? ' entry logged' : ' entries logged') + ' · ' + monthLabel) : 'Nothing logged yet',
@@ -8367,8 +8398,7 @@ class Component extends DCLogic {
         if (!amount) { this.setState({ toast: 'Enter an amount first.' }); return; }
         if (!db.accounts.length) { this.setState({ toast: 'Add an account first, in Setup.' }); return; }
         if (st.flow === 'move' && fromId === toId) { this.setState({ toast: 'Pick two different accounts.' }); return; }
-        if (this.twice()) return;
-        const d = this.clone(db);
+                const d = this.clone(db);
         const t = { id: this.uid(), flow: st.flow, amount, date: st.date, note: st.note.trim() };
         if (st.flow === 'out') {
           t.fromId = fromId; t.toName = st.payeeName.trim() || 'Unnamed';
@@ -8663,6 +8693,9 @@ class Component extends DCLogic {
           try {
             const d = JSON.parse(r.result);
             if (!d.accounts || !d.cats) throw new Error('shape');
+            if (!Array.isArray(d.tx)) d.tx = [];
+            this.migrate(d);
+            this.applyTheme(d.prefs.accent); this.applyZoom(d.prefs.zoom);
             this.put(d, { screen: 'home', toast: 'Restored ' + (d.tx || []).length + ' entries.' });
           } catch (err) { this.setState({ toast: 'That file is not a Ledger backup.' }); }
         };
@@ -8731,6 +8764,10 @@ class Component extends DCLogic {
       sheetHasName, sheetHasNum, sheetHasType, sheetHasIcon, sheetHasDelete, sheetHasConfirm, sheetHasInfo,
       sheetText: st.sheetText, sheetNum: st.sheetNum, sheetType: st.sheetType,
       setSheetText: e => this.setState({ sheetText: e.target.value }),
+      /* with amounts hidden, a field shows its figure only while it is being edited */
+      see: ['sheetNum', 'sheetLimit', 'pDown', 'pMonthly'].reduce((o, k) => { o[k] = hide && st[k] && st.peek !== k ? '•••••' : st[k]; return o; }, {}),
+      peek: ['sheetNum', 'sheetLimit', 'pDown', 'pMonthly'].reduce((o, k) => { o[k] = () => this.setState({ peek: k }); return o; }, {}),
+      unpeek: () => this.setState({ peek: '' }),
       setSheetNum: e => this.setState({ sheetNum: e.target.value }),
       setSheetType: e => this.setState({ sheetType: e.target.value }),
       typeOpts: this.ACCT_TYPES.map(t => ({ k: t.k, label: t.label })),

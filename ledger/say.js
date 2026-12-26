@@ -25,7 +25,7 @@ N.events = () => { const d = db(), out = [], mo = T.slice(0, 7), last = N.dim(+T
 /* the sheet and the short message at the bottom */
 const holder = document.createElement('div'); holder.id = 'lg'; holder.innerHTML = '<dialog id="sheet" aria-labelledby="sheet-t"></dialog><div id="lgt" role="status"></div>'; document.body.append(holder);
 const sheet = $('#sheet'); let onSend = null, dirty = false, tt = 0; class Bad extends Error { constructor(n, m) { super(m); this.n = n; } }
-function toast(m, undo) { const t = $('#lgt'); clearTimeout(tt); t.innerHTML = `<span>${h(m)}</span>` + (undo ? '<button type="button">Undo</button>' : ''); if (undo) t.querySelector('button').onclick = () => { t.classList.remove('on'); undo(); }; t.classList.add('on'); tt = setTimeout(() => t.classList.remove('on'), undo ? 8000 : 3500); }
+function toast(m, undo) { if (app().state.toast) app().setState({ toast: '' }); const t = $('#lgt'); clearTimeout(tt); t.innerHTML = `<span>${h(m)}</span>` + (undo ? '<button type="button">Undo</button>' : ''); if (undo) t.querySelector('button').onclick = () => { t.classList.remove('on'); undo(); }; t.classList.add('on'); tt = setTimeout(() => t.classList.remove('on'), undo ? 8000 : 3500); }
 function open(title, body, send) { onSend = send || null; dirty = false; sheet.innerHTML = `<div class="dh"><h2 id="sheet-t">${h(title)}</h2><button type="button" data-a="close" class="x" aria-label="Close"><i class="ph ph-x"></i></button></div><form class="db" novalidate>${body}</form>`; if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; document.documentElement.style.overflow = 'hidden'; }
 function close() { if (sheet.open) sheet.close(); sheet.innerHTML = ''; onSend = null; dirty = false; document.documentElement.style.overflow = ''; }
 const A = { close: () => { if (!dirty || confirm('Close without saving what you typed?')) close(); } };
@@ -393,13 +393,13 @@ const seenV = {}, FIG = /[\d,]*\d(\.\d+)?/, calm = matchMedia('(prefers-reduced-
 function roll() {
   for (const el of document.querySelectorAll('[data-roll]')) {
     const w = document.createTreeWalker(el, 4), L = []; while (w.nextNode()) if (w.currentNode.data.trim()) L.push(w.currentNode);
-    const n = L[0]; if (L.length !== 1 || rolling.get(n) === n.data) continue;
+    const n = L[0]; if (L.length !== 1) continue; const now1 = rolling.get(n); if (now1 && now1.text === n.data) continue; rolling.delete(n);
     const to = n.data, m = to.match(FIG); if (!m) continue; const v = +m[0].replace(/,/g, '') * (/[−-]/.test(to.slice(0, m.index)) ? -1 : 1), k = el.dataset.roll, was = seenV[k]; seenV[k] = v;
     if (was === v || calm.matches || document.hidden || (was === undefined && !v)) continue;
-    const from = was === undefined || was < 0 !== v < 0 ? 0 : Math.abs(was), end = Math.abs(v), dp = (m[1] || '').length - 1, t0 = performance.now();
-    const put = x => { const t = to.slice(0, m.index) + x + to.slice(m.index + m[0].length); rolling.set(n, t); n.data = t; };
-    const step = t => { if (!n.isConnected || rolling.get(n) !== n.data) return rolling.delete(n); const p = Math.min(1, Math.max(0, (t - t0) / 650)), e = 1 - Math.pow(1 - p, 4); if (p === 1 || document.hidden) { rolling.delete(n); n.data = to; return; } put((from + (end - from) * e).toLocaleString('en-US', { minimumFractionDigits: Math.max(dp, 0), maximumFractionDigits: Math.max(dp, 0) })); requestAnimationFrame(step); };
-    put(from.toLocaleString('en-US', { minimumFractionDigits: Math.max(dp, 0), maximumFractionDigits: Math.max(dp, 0) })); requestAnimationFrame(step);
+    const from = was === undefined || was < 0 !== v < 0 ? 0 : Math.abs(was), end = Math.abs(v), dp = (m[1] || '').length - 1, t0 = performance.now(), me = { text: '' };
+    const put = x => { const t = to.slice(0, m.index) + x + to.slice(m.index + m[0].length); me.text = t; n.data = t; };
+    const step = t => { if (rolling.get(n) !== me) return; if (!n.isConnected || me.text !== n.data) return rolling.delete(n); const p = Math.min(1, Math.max(0, (t - t0) / 650)), e = 1 - Math.pow(1 - p, 4); if (p === 1 || document.hidden) { rolling.delete(n); n.data = to; return; } put((from + (end - from) * e).toLocaleString('en-US', { minimumFractionDigits: Math.max(dp, 0), maximumFractionDigits: Math.max(dp, 0) })); requestAnimationFrame(step); };
+    rolling.set(n, me); put(from.toLocaleString('en-US', { minimumFractionDigits: Math.max(dp, 0), maximumFractionDigits: Math.max(dp, 0) })); requestAnimationFrame(step);
   }
 }
 let q2 = 0; new MutationObserver(() => { roll(); if (!q2) q2 = requestAnimationFrame(() => { q2 = 0; draw2(); }); }).observe(document.body, { childList: true, subtree: true, characterData: true }); document.addEventListener('visibilitychange', () => { if (!document.hidden) draw2(); });
